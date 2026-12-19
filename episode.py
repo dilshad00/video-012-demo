@@ -511,7 +511,7 @@ def sailback(p,x,y,k,t,feed=False,calf=False):
         h.leaf((a-12,-15),(a+7,25),14,'#14243b','#378078',-4)
         h.leaf((a-8,-11),(a+8,19),8,jade,lit,-2)
     # A curved neck and hinged jaw take the muzzle down into the grass.
-    X=74-8*nod;Y=-23+61*nod
+    X=74-8*nod;Y=-23+56*nod
     h.leaf((29,0),(X+6,Y),16,ink,lit,-9)
     h.leaf((39,-6),(X,Y),11,jade,sand,-9)
     m=Rig(p,*h.at(X,Y),k,.13+.68*nod)
@@ -558,8 +558,8 @@ def savanna(p,t,u,b):
     if b==5:
         sailback(p,28,182,.48,t)
         sailback(p,101,201,.60,t+.32,calf=True)
-        sailback(p,249,229,1.26,t*.17,True)
-        for j in range(25):grass(p,337+24*sin(j),229+4*cos(j),.82,t)
+        sailback(p,243,229,1.26,t*.17,True)
+        for j in range(17):grass(p,361+23*sin(j),229+4*cos(j),.66,t)
     if b==4:
         acacia(p,158,204,2.39,t)
         for j in range(7):flower(p,26+j*77,218-30*sin(j),.54+.19*sin(j*4),t)
@@ -684,8 +684,11 @@ def observer(p,t,u,console=False):
     sage(p,t,u,8,1.05+.18*u,(1.81,-208,-63) if not console else (1.56,-126,-51),tools=False)
     p.capsule('#211632',(89,185),(120,265),27,21)
     p.capsule('#622d37',(89,185),(120,265),18,15)
-    p.ellipse('#193842',94,183,22,27)
-    p.line('#779b84',(79,168),(89,161),2)
+    sh=Rig(p,96,182)
+    for j in range(4):
+        sh.leaf((8-j*7,-26+j*3),(18-j*6,19+3*j),10,'#13213a','#34817b',-5)
+    sh.line('#ef9955',(-23,18),(0,31),(24,21),w=3)
+    sh.line('#cd6a39',(-21,25),(1,39),(24,28),w=2)
     if not console:
         p.rect(night,-10,216,520,90);p.rect('#af5b37',-10,216,520,3)
         g=Rig(p,238,103,1,-.36)
@@ -707,7 +710,7 @@ def observer(p,t,u,console=False):
                 X=287+17*z-14*j;Y=162+j*15
                 p.rect('#235968',X,Y,11,8)
                 if sin(j+z*7+t)>.1:p.rect('#81edcd' if j%3 else '#ffa455',X,Y,9,4)
-        for j in range(4):orbit(p,328,118,14+j*9,3+j*3)
+        for j in range(4):orbit(p,352,118,14+j*9,3+j*3)
         glow(p,327,128,54,'#228d83')
 def skyline(p,t,modern):
     gradient(p,['#0d1433','#534d8a','#fd9266','#442442'] if not modern else ['#04112b','#16285f','#76689a','#13173b'])
@@ -792,6 +795,9 @@ def dusk(p,t,u,b):
             X=r.randint(-19,520);Y=r.randint(141,290)
             p.ellipse('#1a1020',X,Y,18,9)
             p.ellipse('#652030',X+2,Y-3,13,4)
+        for j in range(26):
+            X=r.randrange(71,383);Y=186+r.randrange(46)
+            p.poly('#160f21',[(X-31,Y),(X-r.randrange(26),Y-r.randrange(26,68)),(X+19,Y-25),(X+34,Y+1)])
         g=Rig(p,216,145,1,-.28)
         g.leaf((-256,0),(213,0),46,'#1b1021','#71323a',8)
         for j in range(18):
@@ -828,8 +834,9 @@ def sight(p,t,u,b):
     if b==1:observer(p,t,u)
     if b in (2,3):
         star(p,225,137,96 if b==3 else 61)
-        if b==2:orbit(p,225,137,187,54)
-        x=88+u*275;y=122+18*u
+        if b==2:orbit(p,225,137,187,11)
+        x=225+187*sin((u-.5)*2.45) if b==2 else 200+50*u
+        y=137+11*cos((u-.5)*2.45) if b==2 else 132
         p.circle('#65dae8',(x,y),9 if b==2 else 48);p.circle(night,(x,y),8 if b==2 else 45)
         if b==3:
             for j in range(9):

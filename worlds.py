@@ -147,16 +147,21 @@ def macro(p,t,u):
             p.ellipse('#472043',x,y,14,15);p.ellipse(r.choice(['#ad4451','#cd6254','#863058']),x,y-3,13,15)
             p.ellipse('#faab63',x+2,y-12,8,3)
     a=ease((u-.10)*1.52)
-    p.ellipse('#2a142d',243,132,171,99*a+5)
+    p.ellipse('#491831',243,132,143,106)
+    p.ellipse('#240e23',243,132,122,99)
     if a>.01:
         iris(p,243+9*sin(2*t),132,86,t,u)
     for j in range(-118,119):
         k=sqrt(max(0,1-(j/118)**2));dy=k*(1+92*a)
+        tilt=11*sin(pi*j/118)*(1-a)
         for side in [-1,1]:
-            X=243+j;Y=132+side*dy
-            length=max(0,k*101-dy)
+            X=243+j;Y=132+side*dy+tilt
+            length=max(0,k*102-dy-side*tilt)
             if length>0:p.rect('#763452' if side<0 else '#c36352',X,Y-length if side<0 else Y,1,length+1)
             p.rect('#251229',X,Y-2,1,5)
+            for v in [9,24,41,64,83]:
+                if v+6<length:
+                    p.rect('#642239' if side<0 else '#9d3c46',X,Y+side*(v+2*cos(j*.09+v)),1,2)
             p.px('#ffb978',X,Y+side*4)
     glow(p,340,35,150,'#71341e')
 # Wildlife pass 2. All measurements in native engine pixels.
@@ -343,9 +348,11 @@ def leviathan(p,t,u,i,view=None,pulse=False):
     h.leaf((14,-2),(78,-18),9,navy,'#238297',-5)
     h.dot(navy,39,-9,10,8)
     op=ease((u-.17)*2) if near else 1
-    h.dot('#fa9e49',39,-9,6,5*op);h.dot('#fff798',39,-8,5,3*op);h.dot(navy,38,-9,3,5*op)
+    if op>.04:
+        h.dot('#fa9e49',39,-9,6,5*op);h.dot('#fff798',39,-8,5,3*op);h.dot(navy,38,-9,3,5*op)
+    else:h.line('#37667b',(31,-9),(39,-8),(47,-10))
     if op>.33:h.dot('#ffffff',36,-11,1.1)
-    if near:fish(p,49+44*u,149-33*u+7*sin(t*4),.55,t)
+    if near and not view:fish(p,49+44*u,149-33*u+7*sin(t*4),.55,t)
     for j in range(3):
         h.line(aqua,*[side(q,22+j*5+(q-68)*.18+9*sin(q*.036-T*3+j*.6)) for q in range(65,301,3)])
     fin(104,4,129,55+16*sin(T*2.84-1),35)
