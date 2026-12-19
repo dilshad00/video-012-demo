@@ -86,7 +86,7 @@ def skyland(p,t,u,i):
     gradient(p,['#28204d','#954b85','#ff9373','#ffe491','#e89773','#835a9c','#44214e'])
     r=random.Random(6)
     for j in range(150):p.px('#dbacb2',r.randrange(480),r.randrange(65))
-    for x,y,R in [(304,103-14*u,36),(365,76-8*u,15)]:
+    for x,y,R in ([(388,90,21),(437,58,10)] if i==1 else [(304,103-20*u,32),(369,76-12*u,14)]):
         glow(p,x,y,145,'#c45a24');p.circle('#ffefaf',(x,y),R+1);p.circle('#fffbd7',(x,y-1),R-1)
     for j in range(11):cloud(p,r.randrange(515)+4*t,r.randrange(28,116),r.randrange(16,62),'#c36782','#ffc586')
     ridge(p,141,13,'#995786','#e78689');ridge(p,161,4,'#69497b','#a86599')
@@ -100,6 +100,16 @@ def skyland(p,t,u,i):
         p.rect('#fff3d6',x,105+(j*13+t*62)%82,1,4)
     for j in range(24):p.ellipse('#f2bdd0',82+sin(j*3)*j,192+3*sin(t*4+j),6,3)
     woods(p,221,.75,7,'#391e50','#7e396a')
+    if i==1:
+        woods(p,205,1.85,49,'#351942','#793764')
+        for j in range(2):
+            X=43+415*j
+            p.capsule('#2c173c',(X,263),(X-35,4),30,12)
+            for k in range(80):
+                x=X+85*cos(k*2.3);y=22+18*sin(k*3.5)+k*.22
+                p.ellipse('#381439',x,y,24,13);p.ellipse('#a33d61',x+4,y+7,12,6)
+                if k%9==0:
+                    p.line('#ad5669',(x,y),(x,y+49));p.ellipse('#ffbd60',x,y+49,3,6)
     for j in range(9):wing(p,120+j*22+u*58,68+17*sin(j*5)+u*9,.21+.04*(j%4),t+j,'#542947')
     if i==3:wing(p,20+450*u,125-60*u,1.15,t,'#391d43')
 def iris(p,x,y,R,t,u):
@@ -122,7 +132,7 @@ def macro(p,t,u):
             x=j*23-25+row%2*11;y=row*20+8*sin(j*.5)
             p.ellipse('#472043',x,y,14,15);p.ellipse(r.choice(['#ad4451','#cd6254','#863058']),x,y-3,13,15)
             p.ellipse('#faab63',x+2,y-12,8,3)
-    a=ease((u-.08)*2.3)
+    a=ease((u-.10)*1.52)
     p.ellipse('#2a142d',243,132,171,99*a+5)
     if a>.01:
         iris(p,243+9*sin(2*t),132,86,t,u)
@@ -170,7 +180,7 @@ def hatch(p,t,u):
     for j in [-1,1]:
         X=240+j*(30+65*a);Y=105-41*sin(a*3.14)+101*a
         p.poly('#b5f4e8',[(X-23,Y),(X+17,Y-24),(X+30,Y+5),(X,Y+19)])
-    glow(p,318,83,108,'#713e19')
+    glow(p,318,83,89,'#352111')
 def seascape(p,t,u,i):
     r=random.Random(62)
     gradient(p,['#67eee0','#1074a1','#123e72','#112051','#080e2b'] if i==5 else ['#1c849b','#154067','#152455','#0f153a','#060d24'])
@@ -207,7 +217,7 @@ def leviathan(p,t,u,i):
             p.lines('#3ad4cc',[(x+105+k*3,y-55+j*8+10*sin(k*.15+j)) for k in range(54)],2)
         iris(p,x+21,y-6,21,t,u)
         for side in [-1,1]:
-            h=(1-ease((u-.42)*2.1))*23
+            h=(1-ease((u-.24)*2.55))*25
             if h>0:p.ellipse('#0f223e',x+21,y-6+side*(25-h/2),25,h)
         p.lines('#40718c',[(x-39,y+20),(x+9,y+34),(x+57,y+26)],2)
         fish(p,95+95*u,136+7*sin(t*4),.6,t)
@@ -278,7 +288,7 @@ def sage(p,t,u,i):
     def pt(a,b):return (x+a*k,y+b*k)
     def shape(c,*pts):p.poly(c,[pt(*j) for j in pts])
     def oval(c,a,b,w,h):p.ellipse(c,*pt(a,b),w*k,h*k)
-    ember=ease((u-.44)*5) if i==9 else 1 if i==10 else 0
+    ember=ease((u-.73)*7) if i==9 else 1 if i==10 else 0
     bone=tint('#a34e53','#ffa65b',ember)
     shape('#16112c',(-88,95),(-45,11),(-17,-2),(20,34),(37,92))
     shape('#512442',(-79,81),(-41,18),(-24,11),(7,65),(-9,77))
@@ -328,7 +338,7 @@ def tower(p,t,u):
             p.rect('#da7c4e',x+6+10*j,y+21,4,18);p.ellipse('#ffce75',x+8+10*j,y+21,2,4)
     p.ellipse('#0c1022',191,129,96,8)
     p.poly('#412953',[(163,128),(197,74),(212,75),(225,133)])
-    a=-.59+.12*u
+    a=-.46+.12*u
     def tube(x,y):return(196+x*cos(a)-y*sin(a),89+x*sin(a)+y*cos(a))
     for x,X,w in [(-61,118,13),(85,127,18),(117,127,21),(-68,-55,9),(-82,-66,5)]:
         p.poly('#372747',[tube(x,-w),tube(X,-w),tube(X,w),tube(x,w)])
@@ -338,6 +348,7 @@ def tower(p,t,u):
     p.circle('#956044',(196,89),13);p.circle('#21172c',(196,89),9);p.ring('#e79d53',(196,89),6)
     p.ellipse('#091124',113,113,9,11);p.capsule('#091124',(112,124),(111,143),6,12)
     for j in range(4):p.line('#bd715a',(111,110),(95,101+j*5),2)
+    p.capsule('#101124',(113,114),tube(-82,0),5,3)
 @register('otherworld')
 class World(Layer):
     def render(self,p,t):
@@ -355,8 +366,15 @@ class World(Layer):
                     for k in range(8):
                         x=240+239*sin(k*973+j*131+t*.37)
                         p.line('#fed994' if abs(x-275)<43 else '#6ee0d3',(x,y),(x+20,y+sin(j)),1)
+                r=random.Random(712)
                 for j in range(5):
-                    p.lines('#80ece7',[(x,250+14*j-173*u+9*sin(x*.042+t*3+j)) for x in range(-20,530,2)],4+j*3)
+                    pts=[(x,247+22*j-201*u**2+(10+2*j)*sin(x*.033+t*2+j)+4*cos(x*.089+t*3)+2*sin(x*.18+j+t)) for x in range(-32,530)]
+                    p.poly(['#4bd0c7','#2fabbd','#1d79a0','#19517d','#0c3259'][j],pts+[(530,380),(-32,380)])
+                    p.lines('#c9fbe2',pts,1)
+                    for k in range(170):
+                        X,Y=pts[r.randrange(len(pts))]
+                        p.rect('#b2ebdc',X,Y+r.randrange(1,11),r.randrange(1,8),1)
+                        p.px('#fffcef',X,Y-r.random()**3*18)
                 glow(p,252,218,175,'#3297b5')
             elif i<=7:seascape(p,t,u,i)
             elif i<=10:plateau(p,t,u,i)
@@ -381,7 +399,7 @@ def setup(i,N):
     zoom=(1.18,1.025) if i in (0,2,7,8,11) else (1.025,1.14)
     cfg=dict(id=f'light{i}',fps=30,prewarm=0,duration=D,seed=87,layers=layers,
         camera=dict(zoom=[[0,zoom[0]],[D,zoom[1]]],x=[[0,-3],[D,3]],handheld=.12),
-        post=dict(bloom=dict(threshold=206,intensity=.43,radius=3),vignette=.41,grain=3))
+        post=dict(bloom=dict(threshold=218,intensity=.28,radius=3),vignette=.39,grain=3))
     path=f'scene{i}.json'
     with open(path,'w') as f:json.dump(cfg,f)
     st=RenderSettings.from_quality('final',preset='veryfast')

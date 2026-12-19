@@ -1,0 +1,76 @@
+name: First Light 30s
+on: workflow_dispatch
+permissions:
+  contents: read
+  actions: read
+jobs:
+  scenes:
+    strategy:
+      fail-fast: false
+      matrix:
+        shots: ['0 1 2','3 4 5','6 7','8 9 10','11 12 13']
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Load approved pixel engine and audio
+        env:
+          KEY: ${{ secrets.FILM_ASSETS }}
+        run: openssl enc -d -aes-256-cbc -pbkdf2 -iter 150000 -pass env:KEY -in studio.enc | tar xz
+      - run: pip install -q pygame-ce==2.5.8 numpy Pillow imageio-ffmpeg
+      - run: |
+          mkdir -p bin
+          ln -s "$(python -c 'import imageio_ffmpeg as v; print(v.get_ffmpeg_exe())')" bin/ffmpeg
+          export PATH="$PWD/bin:$PATH"
+          python worlds.py ${{ matrix.shots }}
+      - uses: actions/upload-artifact@v4
+        with:
+          name: shots-${{ strategy.job-index }}
+          path: cut*.mp4
+          retention-days: 3
+  assemble:
+    needs: scenes
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Load approved pixel engine and audio
+        env:
+          KEY: ${{ secrets.FILM_ASSETS }}
+        run: openssl enc -d -aes-256-cbc -pbkdf2 -iter 150000 -pass env:KEY -in studio.enc | tar xz
+      - run: pip install -q pygame-ce==2.5.8 numpy Pillow imageio-ffmpeg
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: narration-*
+          github-token: ${{ github.token }}
+          run-id: 50483621112
+          merge-multiple: true
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: shots-*
+          merge-multiple: true
+      - run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y ffmpeg fonts-dejavu-core
+          python edit.py
+          ffprobe -v error -show_streams -of json First-Light.mp4 > streams.json
+          jq -e '(.streams[0] | .width==1920 and .height==1080 and .nb_frames=="900" and .r_frame_rate=="30/1") and .streams[1].codec_type=="audio"' streams.json
+          ffmpeg -loglevel error -i First-Light.mp4 -vf "fps=1/1.5,scale=480:270,tile=4x5" -frames:v 1 review.jpg
+          ffmpeg -hide_banner -i First-Light.mp4 -af ebur128=peak=true -f null - 2>&1 | tail -14
+      - uses: actions/upload-artifact@v4
+        with:
+          name: First-Light
+          path: |
+            First-Light.mp4
+            First-Light.srt
+            review.jpg
+            streams.json
+            CREDITS.md
