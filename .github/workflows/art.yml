@@ -24,4 +24,9 @@ jobs:
       - uses: actions/upload-artifact@v4
         with:
           name: review
-          path: review.png
+          path: |
+            review.png
+            hatchling.png
+            awakening.png
+            tidewing.png
+            firekeeper.png
