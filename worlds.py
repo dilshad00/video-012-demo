@@ -618,6 +618,7 @@ class World(Layer):
 def setup(i,N):
     D=N/30
     layers=[dict(type='otherworld',id=f'z{z}',parallax=k,shot=i,z=z) for z,k in enumerate([.58,1,1.35])]
+    if i==85:layers.append(dict(type='earth',radius=[[0,80],[D,94]],x=244,y=136,spin=.06,lights=1,clouds=.7,sun=[-.79,-.46,.42]))
     if i==13:layers.insert(1,dict(type='earth',radius=[[0,32],[D,79]],x=240,y=118,spin=.055,lights=1,clouds=.5,sun=[-.87,-.48,.32]))
     zoom=(1.18,1.025) if i in (0,2,7,11) else (1.025,1.10)
     if i in (8,9,10,16,21,24,59,65,67,82):zoom=(1.01,1.04)

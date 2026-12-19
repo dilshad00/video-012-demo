@@ -23,5 +23,13 @@ jobs:
       - run: python -u proof.py
       - uses: actions/upload-artifact@v4
         with:
+          name: sheets
+          path: |
+            review/act*.jpg
+            review/map.jpg
+            review/focus.jpg
+            review/herd.jpg
+      - uses: actions/upload-artifact@v4
+        with:
           name: review
           path: review/

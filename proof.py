@@ -31,9 +31,9 @@ def save(img,name):
     img.save(out/(name+'.jpg'),quality=93,subsampling=0)
 page="""<!DOCTYPE html><html lang=en><meta charset=utf-8><meta name=viewport content="width=device-width, initial-scale=1"><title>First Light · Storyboard</title>
 <style>body{background:#0c1020;color:#f4efdf;font:17px/1.45 system-ui;margin:auto;padding:2vw;max-width:1500px}h1{font-size:clamp(32px,5vw,72px);margin-bottom:0}p{max-width:72ch}a{color:#95e4dc}nav{display:flex;flex-wrap:wrap;gap:12px}section{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(425px,100%),1fr));gap:24px}figure{margin:0}img{width:100%;display:block}b{display:block;color:#ffca84;margin:.4em 0}h2{padding-top:1em;border-top:1px solid #313850}summary{cursor:pointer;color:#95e4dc;padding:9px 0}small{color:#b2b7cb}button{background:#173441;color:white;border:1px solid #65beba;padding:9px;font:inherit;cursor:pointer}</style>
-<h1>First Light</h1><p>What if life exists on other planets? · Visual draft 04</p>
+<h1>First Light</h1><p>What if life exists on other planets? · Visual draft 05</p>
 <p>Open a frame at full size. Use the shot number to request a change. Each sequence shows three poses in time order. The words are draft story cues. All wildlife and the probe mission are imagined.</p>
-<nav><a href="hands.jpg">Hands &amp; contact</a><a href="motion.jpg">Creature movement</a><a href="map.jpg">All 86 shots</a>"""
+<nav><a href="focus.jpg">Redrawn scenes</a><a href="herd.jpg">Herd study</a><a href="hands.jpg">Hands &amp; contact</a><a href="motion.jpg">Creature movement</a><a href="map.jpg">All 86 shots</a>"""
 page+=''.join(f'<a href="#a{j}">{j:02} {escape(a)}</a>' for j,(a,_) in enumerate(acts))
 page+='</nav><p><button onclick="document.querySelectorAll(\'details\').forEach(d=>d.open=!d.open)">Toggle all pose strips</button></p>'
 index=Image.new('RGB',(1620,10*132),'#0b1122')
@@ -60,6 +60,13 @@ for act,(name,rows) in enumerate(acts):
     page+='</section>'
     save(sheet,f'act{act}')
 save(index,'map')
+for title,name,rows in [('FIRST LIGHT    /    New environments and creature designs','focus',[48,51,53,59,60,61,70,71,72,81,82,83]),('THE LONG SUNSET    /    Three phases of the stride','herd',[60,60,60,63,63,63])]:
+    sheet=board(title,len(rows))
+    for j,n in enumerate(rows):
+        u=[.18,.54,.91][j%3]
+        im=still(n-1,u) if name=='herd' else Image.open(out/f'S{n:02}.jpg')
+        put(sheet,j,im,f'S{n:02}    '+(f'{u:.0%}' if name=='herd' else [v[0] for _,a in acts for v in a][n-1]))
+    save(sheet,name)
 for name,head,seq in [('hands','FIRE-MAKER    /    Lift, strike, recoil, catch',[(9,(v-112/30)*30/73) for v in [4.13,4.38,4.47,4.52,4.585,4.68,5.27,5.45,5.52,5.7,5.92,6.1]]),('motion','MOTION    /    Shell, gliding, fins, gait and strike',[(j,u) for j in [1,24,7,59,9] for u in [.21,.49,.84]])]:
     sheet=board(head,len(seq))
     for j,(idx,u) in enumerate(seq):
