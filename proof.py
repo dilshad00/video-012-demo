@@ -36,7 +36,7 @@ page="""<!DOCTYPE html><html lang=en><meta charset=utf-8><meta name=viewport con
 <nav><a href="hands.jpg">Hands &amp; contact</a><a href="motion.jpg">Creature movement</a><a href="map.jpg">All 86 shots</a>"""
 page+=''.join(f'<a href="#a{j}">{j:02} {escape(a)}</a>' for j,(a,_) in enumerate(acts))
 page+='</nav><p><button onclick="document.querySelectorAll(\'details\').forEach(d=>d.open=!d.open)">Toggle all pose strips</button></p>'
-index=Image.new('RGB',(1620,11*144),'#0b1122')
+index=Image.new('RGB',(1620,10*132),'#0b1122')
 i=0
 for act,(name,rows) in enumerate(acts):
     sheet=board(f'FIRST LIGHT    /    {act:02}    {name}',len(rows))
@@ -44,14 +44,14 @@ for act,(name,rows) in enumerate(acts):
     for j,(title,cue) in enumerate(rows):
         tag=f'S{i+1:02}';print(tag,title,flush=True)
         poses=Image.new('RGB',(1440,270))
-        key={0:.86,1:.88,6:.88,9:.323,10:.68,13:.91,65:.81,66:.57,67:.79}.get(i,.54)
+        key={0:.86,1:.88,6:.88,9:.351,10:.68,13:.91,65:.81,66:.72,67:.90}.get(i,.54)
         for col,u in enumerate([.13,key,.94]):
             image=still(i,u)
             poses.paste(image.resize((480,270),0),(480*col,0))
             if col==1:
                 save(image,tag)
                 put(sheet,j,image,tag+'   '+title)
-                x=i%9*180;y=i//9*144
+                x=i%9*180;y=i//9*132
                 index.paste(image.resize((176,99),0),(x,y))
                 ImageDraw.Draw(index).text((x,y+101),tag,font=font,fill='#ffcca4')
         save(poses,tag+'-poses')
@@ -65,10 +65,16 @@ for name,head,seq in [('hands','FIRE-MAKER    /    Lift, strike, recoil, catch',
     for j,(idx,u) in enumerate(seq):
         img=still(idx,u)
         if name=='hands':
-            img=img.crop((584,412,1352,844))
+            img=img.crop((560,424,1392,892))
             label=f'{j+1:02}    /    {112/30+u*73/30:.3f} s into the action'
         else:label=f'S{idx+1:02}    /    {u:.0%}'
         put(sheet,j,img,label)
     save(sheet,name)
 (out/'index.html').write_text(page+'</html>',encoding='utf8')
-assert len(list(out.glob('S??.jpg')))==86
+(out/'REVIEW.md').write_bytes(Path('REVIEW.md').read_bytes())
+assert len(list(out.glob('S??.jpg')))==len(list(out.glob('S??-poses.jpg')))==86
+assert not list(out.glob('*.mp4'))
+for f in out.glob('S??.jpg'):
+    with Image.open(f) as frame:
+        assert frame.size==(1920,1080)
+        frame.verify()

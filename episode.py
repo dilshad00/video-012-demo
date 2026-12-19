@@ -66,8 +66,17 @@ def fledgling(p,x,y,k,t,pose=0):
         a=sin(t*4.4-.28*d);v=cos(t*4.4-.28*d)
         if pose==2:a=-.29;v=.52
         if pose==3:a=.46;v=-.19
+        # Bend the wrist on recovery and allow the primaries to follow.
+        elbow=(-18,-5-24*a)
+        wrist=(-39+21*d,-8-46*a+8*v)
+        g.leaf((7,1),elbow,11,ink,red,-4)
+        g.leaf(elbow,wrist,9,red,sun,4)
         for j in range(11):
-            g.leaf((9-j,0),(-75+j*8+(24 if d else 0),(-62-j*3)*a-13+v*(j-5)),6,ink if d else red,'#ed7641' if d else sun,6)
+            q=j/10;w=1-q
+            base=(w*wrist[0]+q*6,w*wrist[1]+q*3)
+            tip=(base[0]-42+12*q,base[1]-a*(29-9*q)+v*11*w+7*q)
+            g.leaf(base,tip,5,ink if d else red,'#e47338' if d else sun,3)
+        g.leaf((10,-2),wrist,7,'#e55a2e','#ffdd73',5)
     if pose:fan(1)
     for j in range(4):g.leaf((-20,4),(-92-5*j,8+j*3+5*sin(t-j*.34)),4,ink,'#f57133',-4)
     g.leaf((-54,2),(32,-4),18,ink,red,-3)
@@ -113,6 +122,16 @@ def sky(p,t,u,b):
         for j in range(6):flower(p,46+74*j,213+15*cos(j),.42,t)
     if b==5:
         for j in range(6):fledgling(p,40+j*62+60*u,94+30*sin(j),.38+j*.041,t+j,1)
+    if b==11:
+        gradient(p,['#43296a','#ce506c','#ffc18e','#664778'])
+        for j in range(15):cloud(p,(j*115-t*9)%610-50,41+19*(j%10),43+j*4,'#bc507b','#ffad83')
+        for j in range(3):ridge(p,205+23*j,8+j,'#4a2859','#995271')
+    if b==13:
+        gradient(p,['#241939','#563862','#d27469','#ffc999'])
+        for j in range(6):
+            spire(p,9+j*93,293,38,115+92*cos(j*1.21),'#2d173e','#9c4f70')
+        p.rect('#296884',-50,223,560,90)
+        for j in range(170):p.rect('#ffa989',234+252*sin(j*5),225+48*cos(j),3+j%12,1)
     if b in [6,7]:
         bough(p,t)
         for j in range(3):
@@ -122,10 +141,10 @@ def sky(p,t,u,b):
             for q in range(20):p.ellipse('#287580',x+18*cos(q),y+24*sin(q*8),2,1)
         if b==7:
             p.lines('#210c2a',[(245,89),(239,115),(251,119),(241,128),(256,130),(248,145+13*u)],3)
-            fledgling(p,138,65,1.06,t,3)
+            fledgling(p,139,69,.85,t,3)
     if b==8:hatch(p,t,.8)
     if b in (9,10):
-        bough(p,t);fledgling(p,194,120 if b==9 else 102-48*u,1.5,t,0 if b==9 else 1)
+        bough(p,t);fledgling(p,194 if b==9 else 196+95*ease(u),120 if b==9 else 142-31*ease(u),1.3 if b==9 else 1.04,t,0 if b==9 else 1)
         if b==9:flower(p,87,110,.7,t)
     if b>=11:
         if b==12 or b==13:
@@ -136,7 +155,7 @@ def sky(p,t,u,b):
             p.rect('#177590',-30,166,550,130)
             for j in range(220):p.rect('#76dcda',240+256*sin(j*4),167+j*.55,4+j%16,1)
             for j in range(26):p.ellipse('#ecffdd',201+j*3,165+6*sin(j)-sin(j*.12)*j*.66,4,2)
-        fledgling(p,120+191*u,[104,136,83+90*u,117,142][b-11],[1.55,.78,1.12,.88,1.23][b-11],t,2 if b==13 else 3 if b in (11,15) else 1)
+        fledgling(p,148+176*u,[138,136,83+90*u,132,142][b-11],[1.42,.78,1.12,.88,1.23][b-11],t,2 if b==13 else 3 if b in (11,15) else 1)
     if b not in (11,13,15):garden(p,t)
     scatter(p,t,'#ffdda8',45)
 def shrimp(p,x,y,k,t):
@@ -266,10 +285,24 @@ def ice(p,t,u,b):
         return
     gradient(p,['#85f1ff','#1768a1','#0b2648','#070a21'])
     for d in [-1,1]:
-        for j in range(26):
-            x=240+d*(110+78*sin(j*.56)+21*sin(j*1.5));y=j*12
+        r=random.Random(164+d+b*8)
+        for j in range(34):
+            x=240+d*(120+36*sin(j*.36+b)+13*sin(j*1.5))+22*sin(b);y=j*9-21
             p.poly('#13244b',[(x,y),(240+d*310,y-12),(240+d*310,y+40),(x+26*d,y+42)])
             p.poly('#54b7c9' if j%2 else '#2486b2',[(x,y),(x+d*51,y-4),(x+d*15,y+33)])
+            for q in range(7):
+                X=x+d*r.randrange(85)
+                p.line(r.choice(['#365e9b','#173559','#4b96be']),(X,y),(X+d*14,y+24))
+                p.rect('#a5ebff',X,y,r.randrange(1,7),1)
+    if b==5:
+        for j in range(115):
+            x=305+137*sin(j*3);y=131+71*cos(j*11)
+            p.ellipse('#80b6c8',x,y,2+j%3,1+j%3)
+    if b==6:
+        for j in range(7):
+            X=318+17*j;Y=149+27*cos(j)
+            p.poly('#216d99',[(X-18,290),(X,Y),(X+26,290)])
+            p.line('#8ee8f2',(X-18,290),(X,Y),2)
     if b==3:
         for j in range(91):
             x=j*6;h=53+19*sin(j*2)
@@ -339,11 +372,22 @@ def dusk(p,t,u,b):
         if b==4:
             for j in range(8):flower(p,j*67,195-86*sin(j),1+.6*cos(j*5),t)
         if b==5:
+            p.rect('#b34f3a',-50,156,560,140)
+            for q in range(400):
+                p.rect('#873239',242+244*cos(q*7),160+118*sin(q),4+q%17,1)
             for j in range(3):
-                k=.49+.39*j;g=Rig(p,97+j*120+12*u,146+15*j,k)
+                k=.49+.31*j;cycle=t/2.7+j*.23
+                x=54+j*106+48*k*t/2.7
+                y=173+j*28
+                p.ellipse('#4e1d37',x,y,72*k,6*k)
+                g=Rig(p,x,y-k*(48+2*sin(cycle*pi*4)),k)
                 for q in range(6):
-                    X=-33+q*13;phase=t*3+q*2.14
-                    g.line('#271333',(X,0),(X+9*sin(phase),24),(X+14*sin(phase),48-11*max(0,cos(phase))),w=6)
+                    X=-33+q*13;phase=(cycle+(q%2)*.5)%1
+                    dx=12-48*phase if phase<.5 else -12+24*ease((phase-.5)*2)
+                    foot=(X+dx,48+2*sin(cycle*pi*4)-14*max(0,-sin(phase*2*pi)))
+                    knee=solve((X,0),foot,29,27,1 if q<3 else -1)
+                    g.line('#271333',(X,0),knee,foot,(foot[0]+7,foot[1]),w=7)
+                    g.line('#d46d40',(X,0),knee,foot,w=2)
                 g.leaf((-66,-1),(61,-9),27,'#21122a','#dc5642',-6)
                 for z in range(11):g.leaf((-43+8*z,-14),(-61+8*z,-43-16*sin(z*.3)),7,'#213344','#d6523c',2)
                 g.leaf((32,-12),(71,18+9*sin(t)),13,'#422042','#ca6137',-4);g.dot(warm,58,3+6*sin(t),2)
@@ -362,7 +406,7 @@ def dusk(p,t,u,b):
         flames(p,242,154,1.1,t);scatter(p,t,'#ffaf35')
     if b in (10,11,12,13):
         tm=[2.2+.6*u,3.97+.47*u,4.46+.18*u,5.56+.6*u][b-10]
-        view=[(2.54,-371,-316),(1.14,18,-33),(3.12,-557,-433),(1.21,-4,-46)][b-10]
+        view=[(2.54,-371,-316),(.99,53,7),(3.12,-557,-433),(1.04,7,4)][b-10]
         sage(p,t,u,9,tm,view)
     if b==14:
         sage(p,t,u,10,6.48,(.72,45,62))
@@ -434,7 +478,7 @@ def sight(p,t,u,b):
                 if sin(q*j)>.04:p.rect('#f8bc73',x+2+(q%2)*5,y+6+q//2*9,2,4)
         array(p,150,134,1.1,t)
     if b==12:
-        plateau(p,t,u,9);sage(p,t,u,8,1.6,(2.51,-264,-90))
+        plateau(p,t,u,9);sage(p,t,u,8,1.6+u*.5,(2.05,-179,-47))
     if b==13:
         globe(p,368,67,28)
         for j in range(8):orbit(p,75,200,60+j*45+18*u,36+j*24)

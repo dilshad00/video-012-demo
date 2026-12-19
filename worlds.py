@@ -407,12 +407,12 @@ def strike(T):
 def sage(p,t,u,i,clock=None,view=None):
     T=t+[0,112/30,185/30][i-8] if clock is None else clock
     close=i==10
-    spark=ember=ease((T-5.5)/.62)
+    spark=ember=ease((T-5.65)/.67)
     hit=strike(T);follow=strike(T-.085)
-    flinch=ease((T-5.58)*2.2)
+    flinch=ease((T-5.49)*3.1)
     breath=sin(T*3.2)
     lean=7-12*follow-17*flinch+breath*2
-    k,ox,oy=view or ((1.28,308-264*1.28,214-207*1.28) if close else (1,0,0))
+    k,ox,oy=view or ((1.04,46,2) if close else (.96,7,6))
     h=Rig(p,ox,oy,k)
     ink='#1b1329';dark='#48203b';rust='#984238';copper='#e27b43'
     gold=tint('#ffbd6b','#fff394',spark)
@@ -446,7 +446,7 @@ def sage(p,t,u,i,clock=None,view=None):
             h.leaf((x+11*l,y-9),(x-16+11*l,y+7+l*4),10,'#182035','#366069',-2)
             h.line('#70a28c',(x-13+11*l,y+4+l*4),(x-6+11*l,y-3+l*4))
     leg(hip,(141,216),True)
-    X=201+lean;Y=91+breath*2-6*follow-9*flinch
+    X=201+lean;Y=95+breath*2-6*follow-6*flinch
     bone((sx,sy-2),(X-9,Y+3),24,20)
     for j in range(6):
         h.leaf((X+4-j*5,Y+15+j*6),(X-21-j*6,Y+10+j*6),7,rust,gold,-4)
@@ -516,7 +516,7 @@ def sage(p,t,u,i,clock=None,view=None):
         g.leaf((6,-12),(16,-12),3,copper,gold,-2)
     for far in [True,False]:
         a=(sx+28,sy+2) if far else (sx-4,sy+3)
-        w=(276-9*flinch,189-19*flinch) if far else (231-22*hit-13*flinch,185-39*hit-5*flinch)
+        w=(276-44*flinch,189-48*flinch) if far else (231-22*hit-39*flinch,185-39*hit-2*flinch)
         e=solve(a,w,57,54) if far else solve(a,w,50,54)
         bone(a,e,14,10,not far);bone(e,w,10,7,not far)
         h.leaf((a[0]-9,a[1]-11),(a[0]+9,a[1]+13),11,'#1e3444','#549492',-3)
@@ -533,14 +533,14 @@ def sage(p,t,u,i,clock=None,view=None):
     X,Y=h.at(264,207)
     for j in range(9):p.capsule('#6d3035',(X+42*cos(j*4),Y+7*sin(j)),(X-20*cos(j),Y-9),4,2)
     if ember:
-        glow(p,X,Y-17,126*k,'#ab4310')
+        glow(p,X,Y-17,(12+77*ember)*k,'#903608')
         for j in range(22):
             a=X+19*cos(j*9)*k;h=(29+16*sin(8*t+j)+12*cos(j*7))*k*ember
             p.ribbon(['#f44b18','#ff9d18','#fff579'][j%3],[(a+6*sin(t*6+j+q*.7),Y-h*q/10) for q in range(11)],[9*k,.1])
-        for j in range(37):
-            d=(j*.347+t*.66)%1
+        for j in range(int(25*ember)):
+            d=(j*.347+T*.66)%1
             p.px('#ffde77',X+28*cos(j)+12*sin(7*d+j),Y-136*d,2)
-        glow(p,X,Y-32,70,'#ff8319')
+        glow(p,X,Y-26,57*ember,'#dd7115')
 def tower(p,t,u):
     for j in range(3):ridge(p,167+28*j,9+j,'#12132d','#4b3668')
     r=random.Random(22)
@@ -619,7 +619,8 @@ def setup(i,N):
     D=N/30
     layers=[dict(type='otherworld',id=f'z{z}',parallax=k,shot=i,z=z) for z,k in enumerate([.58,1,1.35])]
     if i==13:layers.insert(1,dict(type='earth',radius=[[0,32],[D,79]],x=240,y=118,spin=.055,lights=1,clouds=.5,sun=[-.87,-.48,.32]))
-    zoom=(1.18,1.025) if i in (0,2,7,8,11) else (1.025,1.14)
+    zoom=(1.18,1.025) if i in (0,2,7,11) else (1.025,1.10)
+    if i in (8,9,10,16,21,24,59,65,67,82):zoom=(1.01,1.04)
     cfg=dict(id=f'light{i}',fps=30,prewarm=0,duration=D,seed=87,layers=layers,
         camera=dict(zoom=[[0,zoom[0]],[D,zoom[1]]],x=[[0,-3],[D,3]],handheld=.12),
         post=dict(bloom=dict(threshold=218,intensity=.28,radius=3),vignette=.39,grain=3))
