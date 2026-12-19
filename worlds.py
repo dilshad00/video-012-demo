@@ -276,12 +276,14 @@ def fish(p,x,y,s,t):
         g.leaf((3,2),(-7,8+sin(t*8)*3),2,'#ec6243','#fff5af',-2)
         g.dot('#37152b',8,-1,2);g.dot('#ffffca',9,-2,1)
         glow(p,x,y,31*s,'#59300b')
-def leviathan(p,t,u,i):
+def leviathan(p,t,u,i,view=None):
     near=i==6
     T=t+(0 if near else 46/30)
     x=360-264*u if near else 89-49*u
     y=135+5*sin(T*2)
-    h=Rig(p,x,y,2.66 if near else .84,-.034+.043*sin(T*1.7))
+    size=2.66 if near else .84
+    if view:x,y,size=view
+    h=Rig(p,x,y,size,-.034+.043*sin(T*1.7))
     def wave(q):
         a=max(0,q-60)
         return .00029*a*a*sin(a*.018-T*2.84)+.000052*a*a*sin(a*.026-T*5.68)
@@ -300,7 +302,7 @@ def leviathan(p,t,u,i):
     fin(95,2,86,-82,34)
     fin(199,-12,89,-56,30)
     for d in [-1,1]:
-        h.leaf(side(308,0),side(411,53*d+19*sin(T*3)),16,deep,aqua,10*d)
+        h.leaf(side(318,0),side(411,53*d+19*sin(T*3)),16,deep,aqua,10*d)
         for j in range(5):h.leaf(side(322,0),side(406-j*4,(50-j*7)*d+19*sin(T*3)),4,sea,'#3d98ac',d*10)
     # Continuous contour from the blunt rostrum to the tail stock.
     def bounds(q):
@@ -316,6 +318,7 @@ def leviathan(p,t,u,i):
                 a+=v;b+=v
             upper.append((q,a+(b-a)*f));lower.append((q,a+(b-a)*g))
         h.poly(c,*upper,*lower[::-1])
+    h.leaf(side(309,5),side(364,0),7,deep,sea)
     for j in range(540):
         q=r.randrange(20,298);a,b=bounds(q);v=r.uniform(.045,.39)
         h.dot(r.choice([sea,'#358d9f','#174c70']),q,a+(b-a)*v,r.randrange(1,3),1)
@@ -568,6 +571,11 @@ def tower(p,t,u):
 class World(Layer):
     def render(self,p,t):
         i=self.spec['shot'];z=self.spec['z'];u=sat(t/self.scene.duration)
+        if i>=14:
+            if z==0:
+                from episode import episode
+                episode(p,i,t,u)
+            return
         if z==0:
             if i==0:macro(p,t,u)
             elif i<=3:skyland(p,t,u,i)

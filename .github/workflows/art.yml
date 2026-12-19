@@ -1,7 +1,7 @@
 name: Art review
 on:
   push:
-    paths: [worlds.py]
+    paths: [worlds.py, episode.py, proof.py, beats.txt]
   workflow_dispatch:
 permissions:
   contents: read
@@ -20,13 +20,8 @@ jobs:
           KEY: ${{ secrets.FILM_ASSETS }}
         run: openssl enc -d -aes-256-cbc -pbkdf2 -iter 150000 -pass env:KEY -in studio.enc | tar xz
       - run: pip install -q pygame-ce==2.5.8 numpy Pillow imageio-ffmpeg
-      - run: python worlds.py sheet
+      - run: python -u proof.py
       - uses: actions/upload-artifact@v4
         with:
           name: review
-          path: |
-            review.png
-            hatchling.png
-            awakening.png
-            tidewing.png
-            firekeeper.png
+          path: review/
