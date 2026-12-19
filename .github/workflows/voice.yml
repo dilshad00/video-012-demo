@@ -1,0 +1,46 @@
+name: First light voice
+on:
+  push:
+    paths: ['lines.txt','.github/workflows/voice.yml','voice.py']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  voice:
+    runs-on: ubuntu-24.04
+    strategy:
+      fail-fast: false
+      matrix:
+        i: [0,2,4]
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.10'
+      - run: |
+          pip install -q torch==2.6.0 torchaudio==2.6.0 --index-url https://download.pytorch.org/whl/cpu
+          git clone -q --depth 1 https://github.com/boson-ai/higgs-audio.git /tmp/higgs
+          grep -viE '^(torch|torchaudio|torchvision)([<>=~ ].*)?$' /tmp/higgs/requirements.txt > /tmp/req.txt
+          pip install -q -r /tmp/req.txt
+          pip install -q -e /tmp/higgs soundfile
+      - name: Channel sample
+        env:
+          KEY: ${{ secrets.OPENING_VOICE }}
+        run: |
+          for ext in txt wav; do
+            openssl enc -d -aes-256-cbc -pbkdf2 -iter 150000 -pass env:KEY -in channel.$ext.enc -out /tmp/ref.$ext
+          done
+      - name: Speak
+        env:
+          I: ${{ matrix.i }}
+        run: |
+          sed -n "$((I+1)),$((I+2))p" lines.txt | sed G > lines.part
+          python voice.py /tmp/ref.wav /tmp/ref.txt lines.part raw.wav 0.6 23 "$I"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: narration-${{ matrix.i }}
+          path: take*.wav
+          retention-days: 3
+          if-no-files-found: error
