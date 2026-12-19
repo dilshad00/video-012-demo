@@ -1,0 +1,31 @@
+name: Voice alignment
+on:
+  push:
+    paths: ['.github/workflows/read.yml']
+permissions:
+  contents: read
+  actions: read
+jobs:
+  words:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: narration-*
+          github-token: ${{ github.token }}
+          run-id: 50483621112
+          merge-multiple: true
+      - run: |
+          pip install -q faster-whisper soundfile
+          python - <<'PY'
+          import soundfile as sf
+          from faster_whisper import WhisperModel
+          m=WhisperModel('base.en',device='cpu',compute_type='int8')
+          for i in range(6):
+              f=f'take{i}.wav'
+              segments,_=m.transcribe(f,word_timestamps=True,language='en')
+              print('TIMES',i,sf.info(f).duration,[(w.word.strip(),round(w.start,2)) for s in segments for w in s.words])
+          PY
