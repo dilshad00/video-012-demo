@@ -17,4 +17,4 @@ Freesound CC0 library, artist and sound IDs from channel records:
 - FunWithSound 588401, campfire
 - sgossner 375599, shimmer
 - velcronator 733891, soft whoosh
-- Stone scrape from Video 011 CC0 sound library.
+- alegemaate 667284, stone scrape
