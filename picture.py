@@ -49,7 +49,8 @@ else:
     for i in range(base,base+4):
         text=script[i-14]
         dur=sf.info(f'take{i}.wav').duration
-        segments,_=model.transcribe(f'take{i}.wav',word_timestamps=True,language='en',beam_size=3,condition_on_previous_text=False)
+        samples=np.frombuffer(subprocess.check_output([imageio_ffmpeg.get_ffmpeg_exe(),'-v','error','-i',f'take{i}.wav','-ar','16000','-ac','1','-f','f32le','-']),dtype='<f4').copy()
+        segments,_=model.transcribe(samples,word_timestamps=True,language='en',beam_size=3,condition_on_previous_text=False)
         ws=[w for s in segments for w in s.words]
         got=' '.join(w.word.strip() for w in ws)
         score=difflib.SequenceMatcher(None,norm(text),norm(got),autojunk=False).ratio()
