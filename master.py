@@ -75,8 +75,17 @@ def sound(name,dur,target,offset=0,tempo=1,loop=False):
     if loop:cmd+=['-stream_loop','-1']
     cmd+=['-ss',str(offset),'-t',str(dur),'-i',source,'-vn','-af',f'aresample=48000,aformat=channel_layouts=stereo,atempo={tempo},apad=pad_dur=0.45,loudnorm=I={target}:TP=-2:LRA=9,aresample=48000','-f','f32le','-ac','2','-']
     data=np.frombuffer(sp.check_output(cmd,timeout=100),dtype='<f4').reshape(-1,2)
-    assert len(data)>0 and np.isfinite(data).all(),source
-    return data[:round(dur/tempo*R)].copy()
+    cap=round(dur/tempo*R)
+    if not len(data) or not np.isfinite(data).all() or np.max(np.abs(data[:cap]))<.0001:
+        # Some source effects have a long silent lead or are too brief for gated LUFS.
+        print('TRIM LEAD',source,flush=True)
+        raw=sp.check_output(['ffmpeg','-nostdin','-v','error','-i',source,'-t',str(dur+5),'-af',f'aresample=48000,atempo={tempo}','-ac','2','-f','f32le','-'],timeout=70)
+        signal=np.frombuffer(raw,dtype='<f4').reshape(-1,2)
+        idx=np.flatnonzero(np.max(abs(signal),axis=1)>.002)
+        assert len(idx),source
+        data=signal[max(0,idx[0]-500):][:cap]
+        data=data*min(.56/(np.max(abs(data))+.00001),10**((target-2)/20)/(np.sqrt(np.mean(data**2))+.00001))
+    return data[:cap].copy()
 def put(a,t,fi=.02,fo=.06):
     start=round(t*R)
     a=a[:L-start]

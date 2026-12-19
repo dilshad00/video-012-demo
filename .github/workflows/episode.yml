@@ -50,8 +50,12 @@ jobs:
           src=Path('master.py').read_text()
           R=48000
           exec(src[src.index('def sound'):src.index('def put')])
-          for f in sorted(Path('.').glob('*.mp3')):
-              a=sound(f,1,-31)
+          S=list(np.arange(87)*8.6);L=round(S[-1]*R)
+          bus=np.zeros((L,2),dtype='f4')
+          exec(src[src.index('def put'):src.index('def take')])
+          exec(src[src.index('def effect'):src.index("print('Mastering")])
+          for f in sorted(Path('.').glob('[A-Z]*.mp3')):
+              a=sound(f,80,-26,loop=True)
               print('LEVEL',str(f),float(np.max(abs(a))))
           PY
       - name: Assemble and master
