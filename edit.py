@@ -9,12 +9,17 @@ caps=[(.27,1.62,'Somewhere in the universe,'),(1.62,3.25,'a creature may be open
 Path('First-Light.srt').write_text(''.join(f'{j+1}\n{stamp(a)} --> {stamp(b)}\n{line}\n\n' for j,(a,b,line) in enumerate(caps)))
 Path('order.txt').write_text(''.join(f"file 'cut{i:02}.mp4'\n" for i in range(14)))
 run('-f','concat','-safe','0','-i','order.txt','-c','copy','film.mp4')
-cmd=[];chains=[];tracks=[]
+import numpy as np
+bus=np.zeros((30*48000,2),dtype='<f4')
 def add(name,start,duration,target,offset=0,fade=.18,tempo=1,boost=''):
-    i=len(tracks)
-    cmd.extend(['-ss',str(offset),'-t',str(duration),'-i',name])
-    chains.append(f'[{i}:a]atempo={tempo},loudnorm=I={target}:TP=-2:LRA=8,aresample=48000,aformat=channel_layouts=stereo,afade=t=in:d={min(fade,.05)},afade=t=out:st={max(.01,duration/tempo-fade)}:d={fade}{boost},adelay={round(1000*start)}:all=1[a{i}]')
-    tracks.append(f'[a{i}]')
+    print(name,start,flush=True)
+    fx=f'atempo={tempo},aresample=48000,aformat=channel_layouts=stereo,apad=pad_dur=0.4,loudnorm=I={target}:TP=-2:LRA=8,aresample=48000,afade=t=in:d={min(fade,.05)},afade=t=out:st={max(.01,duration/tempo-fade)}:d={fade}{boost}'
+    buf=sp.check_output(['ffmpeg','-nostdin','-v','error','-ss',str(offset),'-t',str(duration),'-i',name,'-af',fx,'-ac','2','-f','f32le','-'],timeout=18)
+    data=np.frombuffer(buf,dtype='<f4').reshape(-1,2)
+    pos=round(start*48000)
+    clip=data[:len(bus)-pos]
+    print('peak',float(np.max(np.abs(clip))))
+    bus[pos:pos+len(clip)]+=clip
 for i,t in enumerate([.27,5.2,7.65,13.85,21.3,26.85]):
     add(f'take{i}.wav',t,9,-16,fade=.009,tempo=1.03)
 add('Dreams_Become_Real.mp3',0,30,-28,18,1.25,boost=",volume='if(between(t,25.7,26.85),0.09,if(gt(t,28.4),1.6,1))':eval=frame")
@@ -26,7 +31,8 @@ for cue in [
  ('stone_tap',17.61,.55,-28),('stone_tap',18.54,.48,-28),('fire_whoosh',19.33,.95,-28),
  ('amb_campfire',19.45,2.21,-30),('shimmer',21.38,2.34,-35),('whoosh_soft',24.49,1.18,-34)]:
     add(cue[0]+'.mp3',*cue[1:])
-mix=''.join(tracks)+f'amix=inputs={len(tracks)}:duration=longest:normalize=0,apad,atrim=duration=30,loudnorm=I=-14:TP=-1.7:LRA=8,aresample=48000[m]'
-run(*cmd,'-filter_complex',';'.join(chains+[mix]),'-map','[m]','mix.wav')
+bus.tofile('bus.raw')
+run('-f','f32le','-ar','48000','-ac','2','-i','bus.raw','-af','loudnorm=I=-14:TP=-1.7:LRA=8,aresample=48000','mix.wav')
+print('Encoding video')
 vf="subtitles=First-Light.srt:force_style='FontName=DejaVu Sans,FontSize=14,Bold=1,PrimaryColour=&H00F0F9FF,OutlineColour=&H001F0B10,BorderStyle=1,Outline=1.2,Shadow=0.6,MarginV=14',drawtext=fontfile=/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf:text='LIFE ON OTHER PLANETS':fontsize=61:fontcolor=0xffedc6:borderw=4:bordercolor=0x0b1020:x=(w-tw)/2:y=852:alpha='clip((t-28.65)*4,0,1)',fade=t=out:st=29.69:d=0.31"
 run('-i','film.mp4','-i','mix.wav','-vf',vf,'-map','0:v','-map','1:a','-c:v','libx264','-preset','veryfast','-crf','16','-pix_fmt','yuv420p','-c:a','aac','-b:a','224k','-t','30','-movflags','+faststart','First-Light.mp4')
