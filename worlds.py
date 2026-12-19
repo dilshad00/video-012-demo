@@ -165,7 +165,7 @@ def hatch(p,t,u):
     lift=ease(u*1.65);peek=ease((u-.52)*2.4)
     x=225+26*lift+7*peek;y=173-69*lift-9*peek+2*sin(t*5)
     p.ellipse('#26132f',225,218,137,26)
-    for j in range(140):
+    for j in range(80):
         a=r.uniform(0,6.28);X=226+cos(a)*r.uniform(82,132);Y=212+sin(a)*r.uniform(10,23)
         p.line(r.choice(['#43203d','#8f4344','#cb6650','#ffbc73']),(X-32*sin(a),Y-6*cos(a)),(X+17*sin(a),Y+7*cos(a)),2)
     p.ellipse('#341933',224,179,80,47)
@@ -219,11 +219,15 @@ def hatch(p,t,u):
         p.ellipse(r.choice(['#296375','#75d7bd','#498e97']),224+X,Y,r.choice([1,1,2,3]),1)
     for X,Y in [(180,165),(259,171),(282,176)]:
         p.lines('#31223f',[(X,Y+6),(X-4,Y+23),(X+4,Y+28),(X,Y+39)])
+    p.capsule('#50203a',(216,184),(257,153),14,9)
+    p.capsule('#ad3b38',(253,155),(276,166),10,6)
+    p.line('#ffb446',(253,147),(277,162),3)
     for j in range(4):
-        X=273+j*6;Y=174+3*sin(j*1.4)-4*peek
+        X=263+j*5;Y=174+9*sin((X-224)*.122)+5*cos((X-224)*.36)+4*sin((X-224)*.64)+3
+        p.capsule('#c45b35',(263+j*3,158+j),(X,Y-3),4,3)
         p.capsule('#862338',(X-6,Y-11),(X,Y),4,3)
         p.line('#ffcd7a',(X,Y-2),(X-1,Y+6),2)
-    for j in range(36):
+    for j in range(20):
         X=r.randrange(125,329);Y=r.randrange(223,240)
         Rig(p,X,Y).leaf((0,0),(r.randrange(-31,28),-r.randrange(4,20)),3,'#572337','#d56b42',3)
     glow(p,326,60,84,'#612f0a')
@@ -256,39 +260,44 @@ def fish(p,x,y,s,t):
 def leviathan(p,t,u,i):
     near=i==6
     T=t+(0 if near else 46/30)
-    x=369-248*u if near else 70-57*u
+    x=360-264*u if near else 89-49*u
     y=135+5*sin(T*2)
-    h=Rig(p,x,y,2.72 if near else .94,-.034+.043*sin(T*1.7))
-    def wave(q):return .00054*max(0,q-97)**2*sin(q*.021-T*3.25)
+    h=Rig(p,x,y,2.66 if near else .84,-.034+.043*sin(T*1.7))
+    def wave(q):return .00038*max(0,q-97)**2*sin(q*.021-T*3.25)
     def side(q,b):return q,b+wave(q)
     navy='#081531';deep='#0f2c4d';sea='#116183';aqua='#2cabb0';lit='#90f7d2'
     r=random.Random(422)
     def fin(X,Y,D,B,L):
         def pos(a,b):
-            return side(X+a*D+b*29,Y+a*a*B+b*L*(1-a)**.68+a*17*sin(T*2.8-a*2))
-        shape=[pos(j/22,0) for j in range(23)]+[pos(j/22,1) for j in range(21,-1,-1)]
+            return side(X+a*D+b*29,Y+a*a*B+b*L*(1-a)**.68+a*12*sin(T*2.8-a*2))
+        shape=[pos(j/22,0) for j in range(23)]+[pos(j/22,(1-j/22)**.5) for j in range(21,-1,-1)]
         h.poly(navy,*shape)
         for j in range(19):
             a=j/21
-            h.leaf(pos(a,0),pos(a+.06,.96),3,deep,sea,2)
+            h.leaf(pos(a,0),pos(a+.06,.94*(1-a)**.5),3,deep,sea,2)
         h.line(aqua,*shape[:23],w=2)
-    fin(95,2,66,-98,28)
-    fin(199,-12,90,-62,24)
+    fin(95,2,86,-82,34)
+    fin(199,-12,89,-56,30)
     for d in [-1,1]:
         h.leaf(side(308,0),side(411,53*d+19*sin(T*3)),16,deep,aqua,10*d)
         for j in range(5):h.leaf(side(322,0),side(406-j*4,(50-j*7)*d+19*sin(T*3)),4,sea,'#3d98ac',d*10)
     # Continuous contour from the blunt rostrum to the tail stock.
     def bounds(q):
-        w=sqrt(max(0,1-((q-82)/86)**2)) if q<82 else .088+.912*(1-(q-82)/270)**1.42
+        w=sqrt(max(0,1-((q-82)/82)**2)) if q<82 else .088+.912*(1-(q-82)/270)**1.42
         mid=wave(q)+9*cos(.023*q)
         return mid-57*w,mid+47*w
-    for q in range(349):
-        a,b=bounds(q)
-        for f,g,c in [(0,1,navy),(.02,.87,deep),(.055,.42,sea),(.025,.15,'#268da0'),(.01,.04,lit),(.69,.9,'#33728b'),(.72,.84,'#65acaf')]:
-            h.line(c,(q,a+(b-a)*f),(q,a+(b-a)*g),w=2)
-    for j in range(800):
+    for f,g,c in [(0,1,navy),(.02,.87,deep),(.055,.42,sea),(.025,.15,'#268da0'),(.01,.04,lit),(.69,.9,'#33728b'),(.72,.84,'#65acaf')]:
+        lower=[];upper=[]
+        for q in range(349):
+            a,b=bounds(q)
+            if q<23:
+                v=9*(1-q/23)**2
+                a+=v;b+=v
+            upper.append((q,a+(b-a)*f));lower.append((q,a+(b-a)*g))
+        h.poly(c,*upper,*lower[::-1])
+    for j in range(540):
         q=r.randrange(20,298);a,b=bounds(q);v=r.uniform(.045,.39)
-        h.dot(r.choice([sea,'#358d9f','#174c70']),q,a+(b-a)*v,r.randrange(1,4),1)
+        h.dot(r.choice([sea,'#358d9f','#174c70']),q,a+(b-a)*v,r.randrange(1,3),1)
     for j in range(17):
         q=83+13*j;a,b=bounds(q)
         h.leaf((q,a+1),(q+16,a+12+(16-j)*1.3),4,deep,'#164761',2)
@@ -309,7 +318,7 @@ def leviathan(p,t,u,i):
     if near:fish(p,61+75*u,149+7*sin(t*4),.55,t)
     for j in range(3):
         h.line(aqua,*[side(q,22+j*5+(q-68)*.18+9*sin(q*.036-T*3+j*.6)) for q in range(65,301,3)])
-    fin(104,4,129,68+21*sin(T*3-1),35)
+    fin(104,4,129,55+16*sin(T*3-1),35)
     for j in range(55):
         q=111+4*j;a,b=bounds(q)
         h.dot(lit if j%3==0 else aqua,q,a+.45*(b-a)+2*sin(j*.5),1.6 if j%3==0 else 1,1)
@@ -365,7 +374,7 @@ def sage(p,t,u,i):
     spark=ease((u-.73)*7) if i==9 else 1 if close else 0
     ember=spark
     hit=(.5-.5*cos(T*5.12))**2 if not close else 0
-    lean=7*sin(T*2.55)+9*hit-17*spark
+    lean=11*sin(T*2.55)+9*hit-17*spark
     k=1.53 if close else 1
     h=Rig(p,308-264*k if close else 0,214-207*k if close else 0,k)
     ink='#21132d';dark='#421c39';rust='#994036';copper='#db7140'
@@ -386,37 +395,54 @@ def sage(p,t,u,i):
     h.leaf((109,199),(179,182),19,dark,rust,-9)
     h.leaf((176,178),(139,213),11,ink,rust,-5)
     for j in range(4):h.leaf((131,207+j*2),(197-j*5,217+j),5,ink,copper,-3)
-    X=190+lean;Y=106+hit*9+4*sin(T*2.5)-11*spark
+    X=200+lean;Y=106+hit*9+4*sin(T*2.5)-11*spark
+    p.capsule(dark,h.at(150,163),h.at(X,Y),26*k,22*k)
     h.leaf((143,178),(X+13,Y-13),30,dark,copper,-5)
     for j in range(7):
         h.leaf((X+5-j*4,Y+9+j*6),(X-23-j*5,Y+3+j*7),7,rust,gold,-4)
     g=Rig(p,*h.at(X,Y),k,.34+.13*hit+.09*sin(T*2.54)-.28*spark)
-    # Back-swept keratin plates, sensory whiskers and a long muzzle.
-    for j in range(9):
-        a=-66+3*j; b=-43+10*j+4*sin(T*3-j*.5)
-        g.leaf((-10,j-8),(a,b),8,ink,copper,8)
-        g.leaf((-15,j-7),(a+6,b+2),5,rust,gold,6)
-    g.poly(ink,(-37,6),(-32,-19),(-15,-32),(8,-31),(32,-16),(40,-4),(66,0),(70,10),(62,22),(22,25),(2,34),(-24,25))
-    g.poly(rust,(-32,-6),(-18,-28),(6,-29),(35,-7),(67,3),(63,13),(17,14),(-9,26),(-28,16))
-    g.poly(copper,(-25,-13),(-12,-28),(11,-25),(38,-4),(65,2),(68,8),(43,5),(21,-6))
-    g.line(gold,(-31,-19),(-16,-31),(7,-30),(30,-16),(40,-4),(66,1),(69,9),w=2)
-    g.poly('#ed9651',(-9,18),(22,10),(44,17),(64,15),(60,21),(18,24),(3,31))
-    g.line(gold,(7,29),(21,22),(59,20),(63,17),w=2)
-    g.line(ink,(15,9),(27,14),(47,15),(65,12),w=2)
-    g.dot(ink,58,6,4,2)
-    for j in range(5):g.leaf((1,1+j*3),(-33-j*3,-11+j*9),5,dark,copper,2)
-    g.leaf((-9,-3),(35,-5),12,ink,'#651f2b',-2)
+    # Split horn and layered teal facial armour
+    jade='#28646a';blue='#13283b';mint='#7fc4a7'
+    for j in range(5):
+        g.leaf((-6,3),(-62+j*2,-22+j*13+3*sin(T*3+j)),10,blue,jade,5)
+    def horn(X,Y,size):
+        pts=[]
+        for j in range(26):
+            a=j*.178
+            R=(33-j*.98)*size
+            pts.append((X+R*cos(a),Y-R*sin(a)))
+        p.ribbon(ink,[g.at(*q) for q in pts],[13*k,2*k])
+        p.ribbon(copper,[g.at(a,b-2) for a,b in pts],[10*k,1*k])
+        g.line(gold,*[(a,b-7+j*.26) for j,(a,b) in enumerate(pts)],w=2)
+        for j in range(1,17,2):
+            a,b=pts[j];g.line(dark,(a,b-5+j*.2),(a-3,b+4-j*.2))
+    horn(-9,-19,.84)
+    g.poly(ink,(-39,-15),(-16,-37),(12,-36),(33,-20),(40,-1),(51,8),(46,25),(22,33),(-4,31),(-31,17))
+    g.poly(jade,(-32,-12),(-11,-34),(14,-32),(31,-18),(40,6),(18,12),(-12,25),(-30,12))
+    g.poly(blue,(-26,4),(-6,-18),(29,-9),(38,4),(10,19),(-13,21))
+    g.poly(rust,(-3,15),(26,1),(48,7),(43,23),(21,31),(5,28))
+    g.poly(copper,(11,17),(39,8),(48,10),(40,18),(25,17),(14,22))
+    g.line(gold,(8,-34),(26,-25),(34,-15),(40,0),(50,8),(46,19),w=2)
+    g.line(ink,(14,18),(26,21),(43,18),w=2)
+    g.dot(ink,40,9,3,2)
+    g.leaf((27,23),(30,11),3,'#edb678',gold,1)
+    g.leaf((39,23),(44,14),2,'#edb678',gold,1)
     blink=ease(abs(T-2.3)*9)*ease(abs(T-5.1)*9)
-    g.dot('#f48022',15,-5,8,7*blink);g.dot(gold,16,-4,6,5*blink)
-    g.dot(ink,18,-4,2,6*blink)
-    if blink>.5:g.dot('#fff6c4',20,-7,1.2)
-    g.leaf((-17,-21),(33,-11),5,rust,gold,-3)
-    for j in range(11):g.dot(gold,2-j*3,8+4*sin(.45*j),1+(j%3==0),1)
-    for j in range(3):g.leaf((-16,-12+j*4),(-76,-36+14*j+7*sin(T*2-j)),2,dark,gold,10)
+    g.dot(ink,18,-4,13,10)
+    g.dot('#ff871f',19,-4,8,7*blink);g.dot(gold,20,-3,6,5*blink)
+    g.dot(ink,22,-3,4,5*blink)
+    if blink>.5:g.dot('#fff6c4',24,-5,1.5)
+    g.leaf((-7,-23),(36,-8),6,jade,mint,-2)
+    for j in range(4):
+        g.leaf((8-j*3,4+j*4),(-26-j*3,22+j*5),6,blue,jade,-3)
+        g.dot(gold,3-j*4,8+j*4,2,1)
+    horn(-30,-8,1.04)
+    for j in range(3):
+        g.leaf((-18,4+j*4),(-55,15+12*j+4*sin(T*3+j)),6,blue,mint,-4)
     for d in [0,1]:
         ax=185-18*d+lean*.42;ay=144+4*sin(T*2.5)
         ex=217-32*d+6*sin(T*5.12);ey=177+15*d-14*hit*d
-        cx=260-18*d-19*hit*d-22*spark;cy=194-8*d-37*hit*d-14*spark
+        cx=260-13*d-19*hit*d-22*spark;cy=194-2*d-37*hit*d-14*spark
         for a,b,w in [((ax,ay),(ex,ey),11),((ex,ey),(cx,cy),8)]:
             p.capsule(ink,h.at(*a),h.at(*b),w*k,w*.59*k)
             h.leaf(a,b,w*.82,dark,copper,-2)
