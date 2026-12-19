@@ -119,7 +119,13 @@ def skyland(p,t,u,i):
                 if k%9==0:
                     p.line('#ad5669',(x,y),(x,y+49));p.ellipse('#ffbd60',x,y+49,3,6)
     for j in range(9):wing(p,120+j*22+u*58,68+17*sin(j*5)+u*9,.21+.04*(j%4),t+j,'#542947')
-    if i==3:wing(p,20+450*u,125-60*u,1.15,t,'#391d43')
+    if i==3:
+        spire(p,12,317,85,246,'#291535','#7e3451')
+        for j in range(32):
+            X=49+j
+            p.rect('#e29cab' if j%6 else '#784575',X,92+sin(j*2)*3,1,218)
+            for k in range(4):p.rect('#ffe5c9',X,97+(k*43+j*3+t*87)%179,1,9)
+        wing(p,36+365*u,163-72*u,3.2,t,'#311837')
 def iris(p,x,y,R,t,u):
     for j,c in [(1.16,'#20122c'),(1.06,'#44213d'),(1,'#0d2237'),(.93,'#197581'),(.8,'#40c3ae'),(.66,'#f2d373')]:p.circle(c,(x,y),R*j)
     r=random.Random(23)
@@ -276,7 +282,7 @@ def fish(p,x,y,s,t):
         g.leaf((3,2),(-7,8+sin(t*8)*3),2,'#ec6243','#fff5af',-2)
         g.dot('#37152b',8,-1,2);g.dot('#ffffca',9,-2,1)
         glow(p,x,y,31*s,'#59300b')
-def leviathan(p,t,u,i,view=None):
+def leviathan(p,t,u,i,view=None,pulse=False):
     near=i==6
     T=t+(0 if near else 46/30)
     x=360-264*u if near else 89-49*u
@@ -346,7 +352,10 @@ def leviathan(p,t,u,i,view=None):
     for j in range(55):
         q=111+4*j;a,b=bounds(q)
         h.dot(lit if j%3==0 else aqua,q,a+.45*(b-a)+2*sin(j*.5),1.6 if j%3==0 else 1,1)
-    if not near:
+        if pulse:
+            power=exp(-((j-55*u)/10)**2)
+            if power>.04:glow(p,*h.at(q,a+.45*(b-a)+2*sin(j*.5)),(5+9*power)*size,'#03b9ce')
+    if not near and view is None:
         for j in range(19):fish(p,122+j*12-72*u,185+12*sin(j+t*3),.14,t)
 def seabed(p,t):
     r=random.Random(43)
@@ -583,12 +592,13 @@ class World(Layer):
                 gradient(p,['#3a397e','#f08180','#ffe1a5','#17a8be','#133464'])
                 glow(p,282,89,89,'#ee9753');p.circle('#fff5b8',(282,89),25)
                 cloud(p,118+t*5,56,82,'#794583','#ffa87e')
+                wave_rng=random.Random(772)
                 for j in range(70):
                     y=120+j*3-u*23
                     p.rect(tint('#579fad','#09265c',j/60),-20,y,540,4)
                     for k in range(8):
-                        x=240+239*sin(k*973+j*131+t*.37)
-                        p.line('#fed994' if abs(x-275)<43 else '#6ee0d3',(x,y),(x+20,y+sin(j)),1)
+                        x=wave_rng.randrange(-23,502)+5*sin(t*2+j+k)
+                        p.line('#fed994' if abs(x-275)<43 else '#6ee0d3',(x,y),(x+wave_rng.randrange(2,18),y+sin(j)),1)
                 r=random.Random(712)
                 for j in range(5):
                     pts=[(x,247+22*j-201*u**2+(10+2*j)*sin(x*.033+t*2+j)+4*cos(x*.089+t*3)+2*sin(x*.18+j+t)) for x in range(-32,530)]
@@ -598,7 +608,7 @@ class World(Layer):
                         X,Y=pts[r.randrange(len(pts))]
                         p.rect('#b2ebdc',X,Y+r.randrange(1,11),r.randrange(1,8),1)
                         p.px('#fffcef',X,Y-r.random()**3*18)
-                glow(p,252,218,175,'#3297b5')
+                glow(p,252,218,115,'#17546c')
             elif i<=7:seascape(p,t,u,i)
             elif i<=10:plateau(p,t,u,i)
             else:cosmos(p,t,u,i)
@@ -606,7 +616,10 @@ class World(Layer):
             if i==1:hatch(p,t,u)
             if i==5:fish(p,95+251*u,83+77*u+8*sin(t*3),1.4,t)
             if i in (6,7):leviathan(p,t,u,i)
-            if i in (8,9,10):sage(p,t,u,i)
+            if i in (8,9,10):
+                if i==8:sage(p,t,u,i,view=(.78,22,46))
+                elif i==9:sage(p,t,u,i,view=(1.39,-68,-61))
+                else:sage(p,t,u,i)
             if i==11:tower(p,t,u)
         if z==2:
             if i in (1,2,3):garden(p,t);scatter(p,t,'#ffde8e',48)

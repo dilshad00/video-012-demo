@@ -137,15 +137,24 @@ def sky(p,t,u,b):
         for j in range(170):p.rect('#ffa989',234+252*sin(j*5),225+48*cos(j),3+j%12,1)
     if b in [6,7]:
         bough(p,t)
-        for j in range(3):
-            x=137+j*54;y=143-12*sin(j*2)
-            p.ellipse('#14213b',x,y,30,40);p.ellipse('#2e898d',x+2,y-3,27,36)
-            p.ellipse('#86e8c3',x+9,y-8,17,29)
-            for q in range(20):p.ellipse('#287580',x+18*cos(q),y+24*sin(q*8),2,1)
         if b==7:
-            p.lines('#210c2a',[(245,89),(239,115),(251,119),(241,128),(256,130),(248,145+13*u)],3)
-            fledgling(p,139,69,.85,t,3)
-    if b==8:hatch(p,t,.8)
+            woods(p,215,2.6,997,'#230e30','#642145')
+        r=random.Random(9)
+        for j in range(3):
+            x,y,k=[(131,142,.89),(179,130,1),(231,143,1.12)][j] if b==6 else [(-89,156,2),(57,166,1.84),(259,142,2.49)][j]
+            g=Rig(p,x,y,k,.18*(j-1))
+            for col,a,c,w,h in [('#14213b',0,0,30,40),('#285375',1,-1,28,37),('#2e898d',5,-5,23,32),('#86e8c3',9,-8,16,26)]:g.dot(col,a,c,w,h)
+            for q in range(99):
+                a=r.uniform(-1,1);c=r.uniform(-1,1)
+                if a*a+c*c<.9:g.dot(r.choice(['#276373','#52bba7','#9bdcb3']),a*29,c*37,1+q%2,1)
+            if j==2 and b==7:
+                g.line('#210c2a',(-1,-39),(-6,-26),(5,-19),(-3,-8),(7,-3),(4,8+12*u),w=1.6)
+                g.line('#fff7b4',(-4,-26),(7,-19),(0,-8))
+                g.line('#210c2a',(-3,-8),(-12,-5),(-11,4))
+        for j in range(95):
+            X=r.uniform(57,328);Y=(224 if b==7 else 183)+r.uniform(-11,11)-.0015*(X-189)**2
+            Rig(p,X,Y).leaf((-24,-7),(27,r.uniform(-15,12)),r.uniform(2,5),'#52203c',r.choice(['#ba6046','#df8144','#8b3541']),4)
+    if b==8:hatch(p,t,.12+.65*u)
     if b in (9,10):
         bough(p,t);fledgling(p,194 if b==9 else 196+95*ease(u),120 if b==9 else 142-31*ease(u),1.3 if b==9 else 1.04,t,0 if b==9 else 1)
         if b==9:flower(p,87,110,.7,t)
@@ -156,8 +165,9 @@ def sky(p,t,u,b):
             for j in range(4):spire(p,88*j,202,29,87+44*sin(j),'#402043','#ce5458')
         if b==15:
             p.rect('#177590',-30,166,550,130)
-            for j in range(220):p.rect('#76dcda',240+256*sin(j*4),167+j*.55,4+j%16,1)
-            for j in range(26):p.ellipse('#ecffdd',201+j*3,165+6*sin(j)-sin(j*.12)*j*.66,4,2)
+            r=random.Random(60)
+            for j in range(425):p.rect('#76dcda',r.randrange(-20,506)+3*sin(j+t),r.randrange(167,290),4+j%16,1)
+            for j in range(26):p.ellipse('#ecffdd',116+176*u+j*3,165+6*sin(j)-sin(j*.12)*j*.66,4,2)
         fledgling(p,148+176*u,[138,136,83+90*u,132,142][b-11],[1.42,.78,1.12,.88,1.23][b-11],t,2 if b==13 else 3 if b in (11,15) else 1)
     if b not in (11,13,15):garden(p,t)
     scatter(p,t,'#ffdda8',45)
@@ -219,12 +229,9 @@ def ocean(p,t,u,b):
         if b==2:leviathan(p,t,.84,6)
         else:
             if b==6:leviathan(p,t,u,7,(146+21*u,68,.46))
-            leviathan(p,t,u,7,(66-29*u,139 if b==6 else 110,.85 if b!=4 else 1.23))
+            leviathan(p,t,u,7,(66-29*u,145 if b==6 else 110,.84 if b!=4 else 1.23),b==5)
         if b==4:
-            for j in range(28):shrimp(p,40+130*sin(j),120+72*cos(j*3),.23,t+j)
-        if b==5:
-            for j in range(55):
-                x=37+j*7;y=143+20*sin(j*.12-t);glow(p,x,y,10,'#04a7b6');p.px('#bbfffb',x,y,2)
+            for j in range(34):shrimp(p,33+93*sin(j),120+72*cos(j*3),.23,t+j)
     if b==7:
         for j in range(4):shrimp(p,83+j*95,25+u*149+j*9,.25+j*.15,t)
     if b in [8,9,11,12,13,14]:
@@ -666,7 +673,7 @@ def skyline(p,t,modern):
             X=55+j*43
             p.rect('#281e38',X,123+j*8,12,102);p.rect('#ae6152',X-2,123+j*8,16,4)
             for z in range(28):p.ellipse('#57405d',X-2*z,122+j*8-2*z,6+z*.42,7+z*.19)
-        for j in range(5):wing(p,230+26*j+u*42,64+12*sin(j),.42,t+j,night)
+        for j in range(5):wing(p,230+26*j+t*6.5,64+12*sin(j),.42,t+j,night)
     else:
         for j in [0,1]:
             X=292+49*j
