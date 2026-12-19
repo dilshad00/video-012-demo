@@ -60,6 +60,15 @@ for act,(name,rows) in enumerate(acts):
     page+='</section>'
     save(sheet,f'act{act}')
 save(index,'map')
+for j in range(3):
+    seq=Image.new('RGB',(1620,10*118),'#0b1122')
+    for n in range(30):
+        i=j*30+n+1
+        if i>86:break
+        x=n%3*540;y=n//3*118
+        seq.paste(Image.open(out/f'S{i:02}-poses.jpg').resize((528,99)),(x,y))
+        ImageDraw.Draw(seq).text((x,y+98),f'S{i:02}',font=font,fill='#ebc76d')
+    save(seq,'strip'+str(j))
 for title,name,rows in [('FIRST LIGHT    /    New environments and creature designs','focus',[48,51,53,59,60,61,70,71,72,81,82,83]),('THE LONG SUNSET    /    Three phases of the stride','herd',[60,60,60,63,63,63])]:
     sheet=board(title,len(rows))
     for j,n in enumerate(rows):
@@ -72,7 +81,7 @@ for name,head,seq in [('hands','FIRE-MAKER    /    Lift, strike, recoil, catch',
     for j,(idx,u) in enumerate(seq):
         img=still(idx,u)
         if name=='hands':
-            img=img.crop((560,424,1392,892))
+            img=img.crop((535,444,1463,966))
             label=f'{j+1:02}    /    {112/30+u*73/30:.3f} s into the action'
         else:label=f'S{idx+1:02}    /    {u:.0%}'
         put(sheet,j,img,label)

@@ -413,7 +413,7 @@ def strike(T):
         if T<=b:return x+(y-x)*ease((T-a)/(b-a))
     return .21
 
-def sage(p,t,u,i,clock=None,view=None):
+def sage(p,t,u,i,clock=None,view=None,tools=True):
     T=t+[0,112/30,185/30][i-8] if clock is None else clock
     close=i==10
     spark=ember=ease((T-5.65)/.67)
@@ -498,6 +498,7 @@ def sage(p,t,u,i,clock=None,view=None):
     horn(-30,-8,1.04)
     for j in range(3):
         g.leaf((-18,4+j*4),(-55,15+12*j+4*sin(T*3+j)),6,blue,mint,-4)
+    if not tools:return
     # One palm cups a dark flint. The opposite thumb pins a honey-coloured striker.
     def hand(wrist,far,angle):
         g=Rig(p,*h.at(*wrist),k,angle)
@@ -618,7 +619,7 @@ class World(Layer):
             if i in (6,7):leviathan(p,t,u,i)
             if i in (8,9,10):
                 if i==8:sage(p,t,u,i,view=(.78,22,46))
-                elif i==9:sage(p,t,u,i,view=(1.39,-68,-61))
+                elif i==9:sage(p,t,u,i,view=(1.24,-42,-34))
                 else:sage(p,t,u,i)
             if i==11:tower(p,t,u)
         if z==2:
