@@ -18,7 +18,7 @@ def planet(x,y,r):
 def draw(kind):
     s=pg.Surface((480,270))
     if kind in 'AD':
-        s=planet(361,101,82) if kind=='A' else planet(366,132,99)
+        s=planet(377,98,80) if kind=='A' else planet(385,132,87)
     p=Pen(s,1,0,0)
     if kind in 'AD':
         glow(p,94,120,230,'#962154');glow(p,242,114,160,'#522ca1')
@@ -40,7 +40,7 @@ def draw(kind):
         for j in range(3):ridge(p,211+24*j,71+j,['#a84354','#6d2951','#2a1539'][j],'#f48952')
         q=pg.Surface((480,270),pg.SRCALPHA)
         hatch(Pen(q,1,0,0),1,.89)
-        s.blit(pg.transform.scale(q,(960,540)),(-378,-71))
+        s.blit(pg.transform.scale(q,(960,540)),(-422,-57))
         for j in range(5):wing(p,302+j*25,144+10*sin(j*2),.31,j,'#54223b')
         scatter(p,2,'#fff2bb',54)
     elif kind=='H':
@@ -49,7 +49,7 @@ def draw(kind):
         ridge(p,156,2,'#853046','#d75739')
         for j in range(7):acacia(p,33+j*72,171,.71,j)
         p.rect('#8f3631',-5,179,495,100)
-        sailback(p,252,237,1.87,.13,False)
+        sailback(p,64,295,2.40,.13,False)
         for j in range(80):grass(p,6*j,260+6*sin(j),1.6,j)
     return s
 def panels():
@@ -57,7 +57,7 @@ def panels():
     s=pg.Surface((480,270))
     for y in range(270):
         x=179-y//6;z=x+162
-        s.blit(a,(0,y),(47,y,x,1))
+        s.blit(a,(0,y),(3,y,x,1))
         s.blit(b,(x,y),(x+18,y,162,1))
         s.blit(c,(z,y),(z-74,y,480-z,1))
         for X in (x,z):
