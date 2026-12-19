@@ -206,6 +206,11 @@ def hatch(p,t,u):
     for j in range(36):
         X=r.randrange(-32,-11);Y=r.randrange(-4,16)
         h.dot(r.choice(['#ffc064','#e75530','#902338']),X,Y,r.choice([1,1,2]),1)
+    # The forelimb rises behind the shell rim.
+    p.capsule('#76223a',(215,180),(254,154),13,8)
+    p.capsule('#cf4d32',(250,155),(274,164),10,6)
+    for j in range(4):
+        Rig(p,247+j*4,151+j).leaf((0,0),(-17,14),4,'#992436','#ffc251',3)
     # Turquoise shell with cast shadows and chipped edge
     for j in range(-79,80):
         w=sqrt(1-(j/79)**2);top=171+9*sin(j*.122)+5*cos(j*.36)+4*sin(j*.64)
@@ -219,14 +224,11 @@ def hatch(p,t,u):
         p.ellipse(r.choice(['#296375','#75d7bd','#498e97']),224+X,Y,r.choice([1,1,2,3]),1)
     for X,Y in [(180,165),(259,171),(282,176)]:
         p.lines('#31223f',[(X,Y+6),(X-4,Y+23),(X+4,Y+28),(X,Y+39)])
-    p.capsule('#50203a',(216,184),(257,153),14,9)
-    p.capsule('#ad3b38',(253,155),(276,166),10,6)
-    p.line('#ffb446',(253,147),(277,162),3)
     for j in range(4):
-        X=263+j*5;Y=174+9*sin((X-224)*.122)+5*cos((X-224)*.36)+4*sin((X-224)*.64)+3
-        p.capsule('#c45b35',(263+j*3,158+j),(X,Y-3),4,3)
-        p.capsule('#862338',(X-6,Y-11),(X,Y),4,3)
-        p.line('#ffcd7a',(X,Y-2),(X-1,Y+6),2)
+        X=259+j*5;Y=169+3*sin(j*1.3)
+        p.capsule('#672139',(X-4,157),(X,Y),4,3)
+        p.capsule('#eb763b',(X-3,156),(X+1,Y-2),3,2)
+        p.line('#fff2ad',(X+2,Y-3),(X,Y+4),2)
     for j in range(20):
         X=r.randrange(125,329);Y=r.randrange(223,240)
         Rig(p,X,Y).leaf((0,0),(r.randrange(-31,28),-r.randrange(4,20)),3,'#572337','#d56b42',3)
@@ -315,7 +317,7 @@ def leviathan(p,t,u,i):
     op=ease((u-.17)*2) if near else 1
     h.dot('#fa9e49',39,-9,6,5*op);h.dot('#fff798',39,-8,5,3*op);h.dot(navy,38,-9,3,5*op)
     if op>.33:h.dot('#ffffff',36,-11,1.1)
-    if near:fish(p,61+75*u,149+7*sin(t*4),.55,t)
+    if near:fish(p,49+44*u,149-33*u+7*sin(t*4),.55,t)
     for j in range(3):
         h.line(aqua,*[side(q,22+j*5+(q-68)*.18+9*sin(q*.036-T*3+j*.6)) for q in range(65,301,3)])
     fin(104,4,129,55+16*sin(T*3-1),35)
@@ -548,7 +550,7 @@ if __name__=='__main__':
     if sys.argv[1]=='sheet':
         frames=json.load(open('frames.json'))
         out=pg.Surface((1440,1080))
-        for row,(i,name,poses) in enumerate([(1,'hatchling',[.18,.51,.91]),(6,'awakening',[.18,.59,.9]),(7,'tidewing',[.15,.46,.79]),(9,'firekeeper',[.12,.46,.91])]):
+        for row,(i,name,poses) in enumerate([(1,'hatchling',[.18,.51,.91]),(6,'awakening',[.18,.59,.9]),(7,'tidewing',[.15,.46,.79]),(9,'firekeeper',[.23,.48,.91])]):
             for col,u in enumerate(poses):
                 N=frames[i+1]-frames[i];sc,fr=setup(i,N);sc.step(u*N/30,1/30)
                 im=fr.render()
