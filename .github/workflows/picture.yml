@@ -1,0 +1,61 @@
+name: Episode picture
+on:
+  workflow_dispatch:
+    inputs:
+      groups:
+        type: string
+        default: '[0]'
+      voices:
+        type: string
+        default: '50495938959'
+permissions:
+  contents: read
+  actions: read
+jobs:
+  reel:
+    strategy:
+      fail-fast: false
+      matrix:
+        group: ${{ fromJSON(inputs.groups) }}
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Load approved pixel engine and audio
+        env:
+          KEY: ${{ secrets.FILM_ASSETS }}
+        run: openssl enc -d -aes-256-cbc -pbkdf2 -iter 150000 -pass env:KEY -in studio.enc | tar xz
+      - uses: actions/download-artifact@v4
+        if: matrix.group == 0
+        with:
+          pattern: narration-*
+          github-token: ${{ github.token }}
+          run-id: 50483621112
+          merge-multiple: true
+      - uses: actions/download-artifact@v4
+        if: matrix.group != 0
+        with:
+          name: narration-${{ matrix.group }}
+          github-token: ${{ github.token }}
+          run-id: ${{ inputs.voices }}
+      - run: |
+          pip install -q pygame-ce==2.5.8 numpy Pillow imageio-ffmpeg soundfile
+          if [ ! -f /usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf ]; then
+            sudo apt-get update -qq
+            sudo apt-get install -y fonts-dejavu-core
+          fi
+          if [ "${{ matrix.group }}" != 0 ]; then pip install -q faster-whisper; else ls -1 *.mp3; fi
+      - name: Align, draw and caption
+        env:
+          GROUP: ${{ matrix.group }}
+        run: python -u picture.py "$GROUP"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: picture-${{ matrix.group }}
+          path: delivery/
+          retention-days: 5
+          if-no-files-found: error
