@@ -78,10 +78,18 @@ def garden(p,t):
             p.line('#954065',(x,y),(x+3,y-10))
             p.ellipse('#f78870',x+3,y-10,3,2);p.px('#fff6a0',x+3,y-11)
 def wing(p,x,y,s,t,c):
-    v=sin(6*t)*12
+    a=t*5.1
+    y+=1.3*s*sin(a-.8)
     for d in (-1,1):
-        p.poly(c,[(x,y),(x+9*d*s,y+v*s),(x+24*d*s,y+s*(v+4*cos(6*t))),(x+9*d*s,y+(v+4)*s),(x+d*s,y+3*s)])
-    p.capsule(c,(x-3*s,y),(x+6*s,y-2*s),2*s,.25*s)
+        pts=[(x,y)]
+        for j in range(1,10):
+            v=j/9;phase=a-v*1.13
+            pts.append((x+d*s*(23*v-4*v*v*cos(phase)),y+s*(v*12*sin(phase)-4*sin(v*pi))))
+        p.ribbon(c,pts,[s*(4.1-3.9*j/9) for j in range(10)])
+        if s>.5:
+            for j,(X,Y) in enumerate(pts[2:]):
+                p.line(c,(X,Y),(X+d*(4+j*.56)*s,Y+(5-j*.46)*s),2*s)
+    p.capsule(c,(x-5*s,y),(x+7*s,y-2*s),2.4*s,.6*s)
 def skyland(p,t,u,i):
     gradient(p,['#28204d','#954b85','#ff9373','#ffe491','#e89773','#835a9c','#44214e'])
     r=random.Random(6)
@@ -162,8 +170,9 @@ class Rig:
         self.poly(h,*[pt(j/8,-w) for j in range(9)],*[pt(j/8,-w*.39) for j in range(7,0,-1)])
 def hatch(p,t,u):
     r=random.Random(807)
-    lift=ease(u*1.65);peek=ease((u-.52)*2.4)
-    x=225+26*lift+7*peek;y=173-69*lift-9*peek+2*sin(t*5)
+    lift=ease((u-.08)*2.15);peek=ease((u-.65)*3.6)
+    settle=7*exp(-((u-.56)/.105)**2)
+    x=225+25*lift+7*peek-6*sin(lift*pi);y=175-66*lift-11*peek+2*sin(t*5)-settle
     p.ellipse('#26132f',225,218,137,26)
     for j in range(80):
         a=r.uniform(0,6.28);X=226+cos(a)*r.uniform(82,132);Y=212+sin(a)*r.uniform(10,23)
@@ -180,9 +189,9 @@ def hatch(p,t,u):
     for j in range(15):
         a=j/15;X=x-29-22*a;Y=y+6+63*a
         Rig(p,X,Y).leaf((3,0),(-24+4*sin(t*5-j*.3),22),6,'#67223c','#ef6441',-4)
-    h=Rig(p,x,y,1,.29*(1-lift)-.19*peek+.036*sin(4*t))
+    h=Rig(p,x,y,1,.31*(1-ease((u-.21)*2.15))-.2*peek+.04*sin(4*t)+settle*.013)
     for j in range(10):
-        Y=-52+8*j+5*sin(t*4-j*.32);X=-62-23*sin(.34*j)
+        Y=-52+8*j+4*sin(t*4-j*.32)+12*sin(pi*ease((u-.14-.009*j)*2));X=-62-23*sin(.34*j)
         h.leaf((-8,0),(X,Y),7,'#521634','#ed6843',9)
         h.leaf((-12,1),(X+6,Y+1),4,'#ae2c3a','#ffae51',8)
     h.poly('#34142d',(-47,5),(-36,-23),(-12,-34),(12,-33),(33,-19),(43,-6),(68,4),(73,15),(61,24),(29,24),(10,36),(-24,33))
@@ -255,17 +264,27 @@ def seascape(p,t,u,i):
         x=508-175*u-(j%8)*15;y=58+j%4*8+12*sin(t+j*.4)
         p.ellipse('#194766',x,y,5,2);p.poly('#194766',[(x+2,y),(x+8,y-3),(x+8,y+3)])
 def fish(p,x,y,s,t):
-    d=sin(t*9)*6
-    p.poly('#fc926c',[(x-8*s,y),(x-24*s,y-(10+d)*s),(x-19*s,y),(x-24*s,y+(10-d)*s)])
-    p.ellipse('#ffb154',x,y,15*s,7*s);p.ellipse('#fff1a1',x+4*s,y+2*s,10*s,4*s)
-    p.circle('#132044',(x+8*s,y-1),2*s);glow(p,x,y,37*s,'#af6420')
+    g=Rig(p,x,y,s,.105*cos(t*4))
+    d=sin(t*9-1.4)*5
+    for side in [-1,1]:
+        g.leaf((-10,0),(-26,10*side+d),4,'#e54e46','#ffbb64',side*2)
+    g.leaf((-9,-3),(1,-12-1.5*sin(t*6)),4,'#e45c49','#ffb34f',2)
+    g.leaf((-17,d*.48),(14,0),7,'#ff9c49','#ffea93',-1)
+    g.leaf((-13,d*.48),(12,1),4,'#ffdc70','#fffbbc',2)
+    if s>.4:
+        for j in range(3):g.leaf((-9+j*4,-5),(-5+j*4,2),1,'#d24134','#f7853b',1)
+        g.leaf((3,2),(-7,8+sin(t*8)*3),2,'#ec6243','#fff5af',-2)
+        g.dot('#37152b',8,-1,2);g.dot('#ffffca',9,-2,1)
+        glow(p,x,y,31*s,'#59300b')
 def leviathan(p,t,u,i):
     near=i==6
     T=t+(0 if near else 46/30)
     x=360-264*u if near else 89-49*u
     y=135+5*sin(T*2)
     h=Rig(p,x,y,2.66 if near else .84,-.034+.043*sin(T*1.7))
-    def wave(q):return .00038*max(0,q-97)**2*sin(q*.021-T*3.25)
+    def wave(q):
+        a=max(0,q-60)
+        return .00029*a*a*sin(a*.018-T*2.84)+.000052*a*a*sin(a*.026-T*5.68)
     def side(q,b):return q,b+wave(q)
     navy='#081531';deep='#0f2c4d';sea='#116183';aqua='#2cabb0';lit='#90f7d2'
     r=random.Random(422)
@@ -306,7 +325,7 @@ def leviathan(p,t,u,i):
         h.dot(aqua,q,a+3,5,2)
         h.dot(lit,q,a+3,2,1)
     for j in range(6):
-        q=72+j*6
+        q=72+j*6+1.4*sin(3*T-j*.4)
         h.leaf((q,-17+j*2),(q+7,26-j),3,navy,aqua,-6)
     for j in range(6):
         h.line('#123653',*[(q,bounds(q)[1]-j*2-4) for q in range(9+j*6,103,3)])
@@ -320,7 +339,7 @@ def leviathan(p,t,u,i):
     if near:fish(p,49+44*u,149-33*u+7*sin(t*4),.55,t)
     for j in range(3):
         h.line(aqua,*[side(q,22+j*5+(q-68)*.18+9*sin(q*.036-T*3+j*.6)) for q in range(65,301,3)])
-    fin(104,4,129,55+16*sin(T*3-1),35)
+    fin(104,4,129,55+16*sin(T*2.84-1),35)
     for j in range(55):
         q=111+4*j;a,b=bounds(q)
         h.dot(lit if j%3==0 else aqua,q,a+.45*(b-a)+2*sin(j*.5),1.6 if j%3==0 else 1,1)
@@ -370,39 +389,65 @@ def plateau(p,t,u,i):
     for j in range(270):
         x=r.randrange(-15,496);y=r.randrange(204,281);w=r.randrange(3,18)
         p.ellipse('#381932',x,y,w,w*.3);p.rect('#743444',x-w*.6,y-w*.26,w,1)
-def sage(p,t,u,i):
-    T=t+[0,112/30,185/30][i-8]
+def solve(a,b,L,M,side=1):
+    dx=b[0]-a[0];dy=b[1]-a[1];d=max(.01,math.hypot(dx,dy))
+    q=(L*L-M*M+d*d)/(2*d);v=side*sqrt(max(0,L*L-q*q))
+    return a[0]+(dx*q-dy*v)/d,a[1]+(dy*q+dx*v)/d
+
+def strike(T):
+    # Ready, raise, accelerate, make contact, recoil. Each strike has its own arc.
+    keys=[(0,.23),(1.8,.45),(3.53,.08),(4.38,1),(4.52,0),(4.67,.34),(5.27,.88),(5.45,0),(5.6,.37),(6.55,.26),(8,.21)]
+    for (a,x),(b,y) in zip(keys,keys[1:]):
+        if T<=b:return x+(y-x)*ease((T-a)/(b-a))
+    return .21
+
+def sage(p,t,u,i,clock=None,view=None):
+    T=t+[0,112/30,185/30][i-8] if clock is None else clock
     close=i==10
-    spark=ease((u-.73)*7) if i==9 else 1 if close else 0
-    ember=spark
-    hit=(.5-.5*cos(T*5.12))**2 if not close else 0
-    lean=11*sin(T*2.55)+9*hit-17*spark
-    k=1.53 if close else 1
-    h=Rig(p,308-264*k if close else 0,214-207*k if close else 0,k)
-    ink='#21132d';dark='#421c39';rust='#994036';copper='#db7140'
-    gold=tint('#ffbb5c','#fff394',spark)
-    h.dot('#1e1128',169,219,113,11)
-    h.leaf((154,181),(21,223),17,ink,rust,-5)
-    for j in range(12):
-        X=50+8*j;Y=211-2.9*j
-        h.leaf((X+9,Y+9),(X-7,Y-4-j),5,dark,copper,2)
-    h.poly(ink,(92,202),(111,151),(144,118),(180,102),(207,138),(183,190),(145,211))
-    h.poly(rust,(99,194),(115,152),(149,119),(172,121),(182,155),(150,189))
-    for j in range(6):
-        for l in range(5):
-            X=121+j*8-4*l;Y=153-j*5+l*8
-            h.leaf((X+12,Y),(X-7,Y+17),8,dark,copper,4)
-    # Crouched hind leg, hock and planted toes.
-    h.leaf((105,199),(188,180),26,ink,copper,-8)
-    h.leaf((109,199),(179,182),19,dark,rust,-9)
-    h.leaf((176,178),(139,213),11,ink,rust,-5)
-    for j in range(4):h.leaf((131,207+j*2),(197-j*5,217+j),5,ink,copper,-3)
-    X=200+lean;Y=106+hit*9+4*sin(T*2.5)-11*spark
-    p.capsule(dark,h.at(150,163),h.at(X,Y),26*k,22*k)
-    h.leaf((143,178),(X+13,Y-13),30,dark,copper,-5)
+    spark=ember=ease((T-5.5)/.62)
+    hit=strike(T);follow=strike(T-.085)
+    flinch=ease((T-5.58)*2.2)
+    breath=sin(T*3.2)
+    lean=7-12*follow-17*flinch+breath*2
+    k,ox,oy=view or ((1.28,308-264*1.28,214-207*1.28) if close else (1,0,0))
+    h=Rig(p,ox,oy,k)
+    ink='#1b1329';dark='#48203b';rust='#984238';copper='#e27b43'
+    gold=tint('#ffbd6b','#fff394',spark)
+    # Torso rotates about a braced pelvis. Feet and the striker's anvil stay in world space.
+    hip=(124+lean*.24,182-2*follow)
+    shoulder=(163+lean*.64,133+breath*2-7*follow-5*flinch)
+    h.dot('#170f24',159,221,120,10)
+    tail=[(hip[0]-j*5.5,hip[1]+35*ease(j/12)+sin(j*.4-T*2)*j*.22) for j in range(21)]
+    p.ribbon(ink,[h.at(*v) for v in tail],[k*(18-.85*j) for j in range(21)])
+    for j,(x,y) in enumerate(tail):
+        h.leaf((x+6,y),(x-7,y-22+j*.93),max(1,7-j*.3),dark,copper,1)
+    def bone(a,b,A,B,lit=True):
+        p.capsule(ink,h.at(*a),h.at(*b),A*k,B*k)
+        p.capsule(dark if lit else '#301833',h.at(*a),h.at(*b),(A-2)*k,(B-2)*k)
+        h.leaf(a,b,(A+B)*.36,rust if lit else '#59213a',copper if lit else '#904033',-2)
+    def leg(a,foot,near):
+        knee=solve(a,foot,54,48,-1)
+        bone(a,knee,23,13,near);bone(knee,foot,13,7,near)
+        for j in range(3):
+            x,y=foot;tip=x+28+j*5
+            bone((x,y-3+j*2),(tip-5,y-3+j*3),5,3,near)
+            h.leaf((tip-7,y-5+j*3),(tip+3,y+j*3),2,copper,gold,-1)
+    leg((hip[0]+18,hip[1]-4),(175,211),False)
+    bone(hip,shoulder,32,35)
+    sx,sy=shoulder
     for j in range(7):
-        h.leaf((X+5-j*4,Y+9+j*6),(X-23-j*5,Y+3+j*7),7,rust,gold,-4)
-    g=Rig(p,*h.at(X,Y),k,.34+.13*hit+.09*sin(T*2.54)-.28*spark)
+        h.leaf((sx+20-j*3,sy+j*7),(sx+4-j*7,sy+21+j*6),9,rust,copper,-5)
+    for j in range(6):
+        x=hip[0]+(sx-hip[0])*j/5-22;y=hip[1]+(sy-hip[1])*j/5-13
+        for l in range(3):
+            h.leaf((x+11*l,y-9),(x-16+11*l,y+7+l*4),10,'#182035','#366069',-2)
+            h.line('#70a28c',(x-13+11*l,y+4+l*4),(x-6+11*l,y-3+l*4))
+    leg(hip,(141,216),True)
+    X=201+lean;Y=91+breath*2-6*follow-9*flinch
+    bone((sx,sy-2),(X-9,Y+3),24,20)
+    for j in range(6):
+        h.leaf((X+4-j*5,Y+15+j*6),(X-21-j*6,Y+10+j*6),7,rust,gold,-4)
+    g=Rig(p,*h.at(X,Y),k*.88,.48-.19*follow-.26*flinch+.03*breath)
     # Split horn and layered teal facial armour
     jade='#28646a';blue='#13283b';mint='#7fc4a7'
     for j in range(5):
@@ -441,19 +486,48 @@ def sage(p,t,u,i):
     horn(-30,-8,1.04)
     for j in range(3):
         g.leaf((-18,4+j*4),(-55,15+12*j+4*sin(T*3+j)),6,blue,mint,-4)
-    for d in [0,1]:
-        ax=185-18*d+lean*.42;ay=144+4*sin(T*2.5)
-        ex=217-32*d+6*sin(T*5.12);ey=177+15*d-14*hit*d
-        cx=260-13*d-19*hit*d-22*spark;cy=194-2*d-37*hit*d-14*spark
-        for a,b,w in [((ax,ay),(ex,ey),11),((ex,ey),(cx,cy),8)]:
-            p.capsule(ink,h.at(*a),h.at(*b),w*k,w*.59*k)
-            h.leaf(a,b,w*.82,dark,copper,-2)
-        h.poly('#40263b',(cx-4,cy-4),(cx+10,cy-9),(cx+17,cy+4),(cx+10,cy+9),(cx,cy+7))
-        h.line(gold,(cx+10,cy-9),(cx+17,cy+4),(cx+10,cy+9))
-        for j in range(3):h.leaf((cx-7,cy+j*3),(cx+10-j,cy-4+j*5),2,rust,gold,-3)
-    if i==9 and hit<.14:
-        for j in range(12):h.line('#ffec83',(257,196),(257+17*cos(j),196-19*abs(sin(j*2+T))))
-    X,Y=(308,214) if close else (264,207)
+    # One palm cups a dark flint. The opposite thumb pins a honey-coloured striker.
+    def hand(wrist,far,angle):
+        g=Rig(p,*h.at(*wrist),k,angle)
+        g.poly(ink,(-5,-6),(7,-12),(18,-10),(23,1),(16,12),(0,8))
+        g.poly(rust,(-4,-5),(6,-10),(16,-7),(19,3),(12,9),(0,6))
+        g.leaf((-5,-5),(15,-7),4,dark,copper,-2)
+        if far:
+            g.poly(ink,(0,-10),(11,-15),(22,-9),(20,4),(-7,4),(-19,-4))
+            g.poly('#45617b',(-16,-4),(9,-14),(20,-8),(15,0),(-3,1))
+            g.poly('#9fced1',(-16,-4),(9,-14),(4,-7))
+            g.line('#fff4b2',(-16,-4),(-4,0),(14,-1))
+        else:
+            g.poly(ink,(6,-12),(17,-21),(28,-17),(31,1),(22,6),(9,2))
+            g.poly('#975138',(8,-11),(17,-19),(26,-16),(29,0),(13,1))
+            g.poly('#ffc76d',(8,-11),(17,-19),(26,-16),(18,-10))
+            g.line(gold,(26,-16),(29,-1),(22,2))
+        for j in range(3):
+            a=4+j*6;b=6-abs(1-j)*2
+            for A,B in [((a-4,b),(a+2,b+1)),((a+2,b+1),(a+4,-4+j))]:
+                p.capsule(ink,g.at(*A),g.at(*B),4*k,3*k)
+                p.capsule(copper,g.at(*A),g.at(*B),2.8*k,2*k)
+            g.leaf((a+3,-2+j),(a+6,-7+j),1.7,'#ffe2a1',gold,1)
+        p.capsule(ink,g.at(-2,-4),g.at(8,-12),5*k,4*k)
+        p.capsule(rust,g.at(-2,-4),g.at(8,-12),4*k,3*k)
+        g.leaf((6,-12),(16,-12),3,copper,gold,-2)
+    for far in [True,False]:
+        a=(sx+28,sy+2) if far else (sx-4,sy+3)
+        w=(276-9*flinch,189-19*flinch) if far else (231-22*hit-13*flinch,185-39*hit-5*flinch)
+        e=solve(a,w,57,54) if far else solve(a,w,50,54)
+        bone(a,e,14,10,not far);bone(e,w,10,7,not far)
+        h.leaf((a[0]-9,a[1]-11),(a[0]+9,a[1]+13),11,'#1e3444','#549492',-3)
+        for j in range(3):
+            x=e[0]+(w[0]-e[0])*(.23+.14*j);y=e[1]+(w[1]-e[1])*(.23+.14*j)
+            h.leaf((x+5,y-6),(x-7,y+3),4,dark,copper,-2)
+        hand(w,far,.12 if far else -.48*hit+.04)
+    for moment in [4.52,5.45]:
+        d=T-moment
+        if 0<=d<.27:
+            for j in range(19):
+                def point(s):return h.at(260+s*(104+85*cos(j*3)),184-s*(115+127*sin(j*7))+685*s*s)
+                p.line(gold,point(max(0,d-.03)),point(d),k)
+    X,Y=h.at(264,207)
     for j in range(9):p.capsule('#6d3035',(X+42*cos(j*4),Y+7*sin(j)),(X-20*cos(j),Y-9),4,2)
     if ember:
         glow(p,X,Y-17,126*k,'#ab4310')
