@@ -43,17 +43,17 @@ def globe(p,x,y,r,kind='blue'):
 def orbit(p,x,y,w,h):
     p.lines('#586084',[(x+w*cos(i*.03142),y+h*sin(i*.03142)) for i in range(201)])
 
-def flower(p,x,y,k,t):
+def flower(p,x,y,k,t,opening=1):
     g=Rig(p,x,y,k,sin(t)*.07)
     g.leaf((0,100),(0,0),5,'#1b2439','#419382',-8)
     for d in (-1,1):
         for j in range(4):g.leaf((0,76-11*j),(d*(56-7*j),38-15*j),10,'#126070','#5acda0',d*7)
     for j in range(16):
         a=2.4*j;v=(26+j%5*3)*(.91+.09*sin(t+j*.16))
-        g.leaf((0,0),(cos(a)*v,sin(a)*v),7,'#96235f' if j<8 else '#e05171','#ffc26c',3)
+        g.leaf((0,0),(cos(a)*v*opening,sin(a)*v*opening-20*(1-opening)),3+4*opening,'#96235f' if j<8 else '#e05171','#ffc26c',3)
     for j in range(48):
-        r=sqrt(j)*1.6;g.dot('#ffe79b' if j%3 else '#bc4d43',r*cos(2.4*j),r*sin(2.4*j),1.6)
-    glow(p,x,y,k*37,'#ff632a')
+        r=sqrt(j)*1.6*opening;g.dot('#ffe79b' if j%3 else '#bc4d43',r*cos(2.4*j),r*sin(2.4*j),1.6)
+    glow(p,x,y,k*37*opening,'#ff632a')
 def bough(p,t):
     g=Rig(p,0,0)
     for j in range(3):g.leaf((-140,243+j*7),(352-j*53,159+j*18),32-j*6,['#1b102a','#4f1e38','#893447'][j],'#c65b4b',-7)
@@ -110,11 +110,11 @@ def sky(p,t,u,b):
         return
     if b in [3,4]:
         gradient(p,['#0a0c28','#44225a','#ef6571','#321044'])
-        star(p,323,95,49);p.circle('#251239',(300+46*u,94),46)
+        star(p,323,95,49);p.circle('#251239',(252+71*u if b==3 else 323+49*u,94),46)
         for j in range(3):ridge(p,163+35*j,j+9,['#653162','#381742','#151328'][j],'#b3466c')
         woods(p,225,1.4,8,'#1c1128','#602056')
         if b==4:
-            for x,y,k in [(51,150,1.5),(379,192,1.3),(189,132,2.2)]:flower(p,x,y,k,t+x)
+            for x,y,k in [(51,150,1.5),(379,192,1.3),(189,132,2.2)]:flower(p,x,y,k,t+x,.21+.79*ease((u-.04)*1.85))
             scatter(p,t,'#ffe05c')
         else:
             for j in range(12):wing(p,54+22*j+u*70,86+14*sin(j*3.7),.44,t+j,night)
@@ -146,19 +146,19 @@ def sky(p,t,u,b):
         r=random.Random(9)
         for j in range(3):
             x,y,k=[(131,142,.89),(179,130,1),(231,143,1.12)][j] if b==6 else [(-89,156,2),(57,166,1.84),(259,142,2.49)][j]
-            g=Rig(p,x,y,k,.18*(j-1))
+            g=Rig(p,x,y,k,.18*(j-1)+(.035*sin(t*12)*sin(u*pi)**2 if j==2 else 0))
             for col,a,c,w,h in [('#14213b',0,0,30,40),('#285375',1,-1,28,37),('#2e898d',5,-5,23,32),('#86e8c3',9,-8,16,26)]:g.dot(col,a,c,w,h)
             for q in range(99):
                 a=r.uniform(-1,1);c=r.uniform(-1,1)
                 if a*a+c*c<.9:g.dot(r.choice(['#276373','#52bba7','#9bdcb3']),a*29,c*37,1+q%2,1)
             if j==2 and b==7:
-                g.line('#210c2a',(-1,-39),(-6,-26),(5,-19),(-3,-8),(7,-3),(4,8+12*u),w=1.6)
+                g.line('#210c2a',(-1,-39),(-6,-26),(5,-19),(-3,-8),(7,-3),(4,8+12*ease(u*1.6)),w=1.6)
                 g.line('#fff7b4',(-4,-26),(7,-19),(0,-8))
                 g.line('#210c2a',(-3,-8),(-12,-5),(-11,4))
         for j in range(95):
             X=r.uniform(57,328);Y=(224 if b==7 else 183)+r.uniform(-11,11)-.0015*(X-189)**2
             Rig(p,X,Y).leaf((-24,-7),(27,r.uniform(-15,12)),r.uniform(2,5),'#52203c',r.choice(['#ba6046','#df8144','#8b3541']),4)
-    if b==8:hatch(p,t,.12+.65*u)
+    if b==8:hatch(p,t,.12+.78*ease(1.24*u))
     if b in (9,10):
         bough(p,t);fledgling(p,194 if b==9 else 196+95*ease(u),120 if b==9 else 142-31*ease(u),1.3 if b==9 else 1.04,t,0 if b==9 else 1)
         if b==9:flower(p,87,110,.7,t)
@@ -572,12 +572,15 @@ def savanna(p,t,u,b):
     if storm:
         acacia(p,307,194,1.58,t)
         if b==6:
+            if u>=.51:flames(p,308,171,.1+.88*ease(3*(u-.51)),t)
             pts=[(225+j*3+12*sin(j*.44)+r.randrange(-8,8),j*6) for j in range(27)]
             for j in [4,10,18]:
-                x,y=pts[j];p.lines('#fd9dee',[(x-z*5+r.randrange(-3,4),y+z*5) for z in range(13)])
-            p.lines('#c958de',pts,4);p.lines('white',pts,2)
-            for x,y in pts[::3]:glow(p,x,y,38,'#863895')
-            flames(p,308,171,.71,t)
+                x,y=pts[j];fork=[(x-z*5+r.randrange(-3,4),y+z*5) for z in range(13)]
+                if .49<=u<=.548:p.lines('#fd9dee',fork)
+            if .49<=u<=.548:
+                p.lines('#c958de',pts,4);p.lines('white',pts,2)
+                for x,y in pts[::3]:glow(p,x,y,38,'#863895')
+                glow(p,283,96,170,'#622871')
         else:
             for j in range(9):flames(p,31+53*j,173+sin(j)*8,.47+.48*abs(sin(j*3.6)),t+j)
             sailback(p,104,228,1.05,t*1.55)
@@ -784,7 +787,7 @@ def dusk(p,t,u,b):
         return
     plateau(p,t,u,9)
     if b==7:
-        sage(p,t,u,8,1,(.83,-6,50),tools=False)
+        sage(p,t,u,8,.5+2.65*u,(.83,-6,50),tools=False)
         for j in range(4):flames(p,320+22*j,191,.49,t+j)
         p.poly('#120e23',[(326,-25),(514,-6),(519,280),(412,285),(453,120)])
         p.poly('#140e22',[(-26,181),(157,221),(269,214),(514,248),(528,291),(-31,311)])
@@ -806,13 +809,13 @@ def dusk(p,t,u,b):
         for j in range(6):glow(p,207+23*j,134-6*j,32,'#ad310b')
         flames(p,335,99,.92,t);scatter(p,t,'#ffaf35')
     if b in (10,11,12,13):
-        tm=[2.2+.6*u,3.97+.47*u,4.46+.18*u,5.56+.6*u][b-10]
+        tm=[.21+3.3*u,3.51+.87*ease(u),4.38+.85*ease(u**.54),5.23+2.37*u][b-10]
         view=[(2.54,-371,-316),(.99,53,7),(3.12,-557,-433),(1.04,7,4)][b-10]
         sage(p,t,u,9,tm,view)
     if b==14:
-        sage(p,t,u,10,6.48,(.72,45,62))
+        sage(p,t,u,10,6.3+5*u,(.72,45,62))
         q=pg.Surface(p.surf.get_size(),pg.SRCALPHA)
-        sage(Pen(q,1,p.ox,p.oy),t,u,8,.6,(.48,72,107))
+        sage(Pen(q,1,p.ox,p.oy),t,u,8,1.8+2.67*ease((u-.27)*1.6),(.48,72,107))
         p.surf.blit(pg.transform.flip(q,True,False),(0,0))
     scatter(p,t,'#ffb946',33)
 def array(p,x,y,k,t):
@@ -904,6 +907,8 @@ def sight(p,t,u,b):
 
 def episode(p,i,t,u):
     a,b=divmod(i-14,8)
+    # Keep travel and stride lengths inside the approved composition.
+    if i in (59,62):t=6.5*u
     if a<=1:sky(p,t,u,b+8*a)
     elif a<=3:ocean(p,t,u,b+8*(a-2))
     elif a==4:ice(p,t,u,b)

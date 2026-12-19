@@ -81,12 +81,13 @@ title=label('LIFE ON OTHER PLANETS',64,'#ffedc6')
 credits=[label('FIRST LIGHT',46,'#ffedc6'),label('Music by Kevin MacLeod  ·  CC BY 4.0',31,'#c6dfef')]
 fade=pg.Surface((1920,1080));fade.fill((1,3,12))
 ff=imageio_ffmpeg.get_ffmpeg_exe()
-process=subprocess.Popen([ff,'-nostdin','-v','error','-y','-f','rawvideo','-pix_fmt','rgb24','-s','1920x1080','-r','30','-i','-','-an','-c:v','libx264','-preset','veryfast','-crf','18','-pix_fmt','yuv420p','-g','90','-video_track_timescale','90000',str(path/'picture.mp4')],stdin=subprocess.PIPE)
+process=subprocess.Popen([ff,'-nostdin','-v','error','-y','-f','rawvideo','-pix_fmt','rgb24','-s','1920x1080','-r','30','-i','-','-an','-c:v','libx264','-preset','fast','-crf','19','-pix_fmt','yuv420p','-g','90','-video_track_timescale','90000',str(path/'picture.mp4')],stdin=subprocess.PIPE)
 frame=0
 sheet=pg.Surface((4*480,270*math.ceil(len(shots)/4)))
+# Keep the four-times pixel scale. Remove only random film grain for longer playback.
 for row,(i,n) in enumerate(shots):
     print('SHOT',i,n,flush=True)
-    scene,renderer=setup(i,n)
+    scene,renderer=setup(i,n,grain=0)
     for j,f in enumerate(scene.frames()):
         if j>=n:break
         im=renderer.render()

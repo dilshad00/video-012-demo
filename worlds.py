@@ -636,7 +636,7 @@ class World(Layer):
             if i==13:
                 if u>.47:glow(p,185,90,89,'#653e16')
 
-def setup(i,N):
+def setup(i,N,grain=3):
     D=N/30
     layers=[dict(type='otherworld',id=f'z{z}',parallax=k,shot=i,z=z) for z,k in enumerate([.58,1,1.35])]
     if i==85:layers.append(dict(type='earth',radius=[[0,80],[D,94]],x=244,y=136,spin=.06,lights=1,clouds=.7,sun=[-.79,-.46,.42]))
@@ -645,7 +645,7 @@ def setup(i,N):
     if i in (8,9,10,16,21,24,59,65,67,82):zoom=(1.01,1.04)
     cfg=dict(id=f'light{i}',fps=30,prewarm=0,duration=D,seed=87,layers=layers,
         camera=dict(zoom=[[0,zoom[0]],[D,zoom[1]]],x=[[0,-3],[D,3]],handheld=.12),
-        post=dict(bloom=dict(threshold=218,intensity=.28,radius=3),vignette=.39,grain=3))
+        post=dict(bloom=dict(threshold=218,intensity=.28,radius=3),vignette=.39,grain=grain))
     path=f'scene{i}.json'
     with open(path,'w') as f:json.dump(cfg,f)
     st=RenderSettings.from_quality('final',preset='veryfast')
