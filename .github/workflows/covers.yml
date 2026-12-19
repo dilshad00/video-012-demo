@@ -1,0 +1,28 @@
+name: First Light thumbnail studio
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  covers:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Load approved pixel engine and audio
+        env:
+          KEY: ${{ secrets.FILM_ASSETS }}
+        run: openssl enc -d -aes-256-cbc -pbkdf2 -iter 150000 -pass env:KEY -in studio.enc | tar xz
+      - run: |
+          pip install -q pygame-ce==2.5.8 numpy Pillow imageio-ffmpeg
+          python covers.py
+          cp description.txt titles.txt covers/
+      - uses: actions/upload-artifact@v4
+        with:
+          name: First-Light-YouTube
+          path: covers/
+          if-no-files-found: error
