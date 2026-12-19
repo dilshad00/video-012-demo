@@ -1,6 +1,16 @@
 # First Light • What Would Life Look Like on Other Planets?
 Original speculative wildlife illustrations. Pixel animation using the channel’s dinosaur engine and new First Light layers. Channel voice generated with Higgs Audio v2.
-Music: “Dreams Become Real” by Kevin MacLeod (incompetech.com), licensed under CC BY 4.0 https://creativecommons.org/licenses/by/4.0/ . Excerpt edited, faded and mixed under narration.
+Music by Kevin MacLeod (https://incompetech.com), licensed under Creative Commons Attribution 4.0 (https://creativecommons.org/licenses/by/4.0/). Tracks are excerpted, crossfaded and level-adjusted under narration.
+
+- First light and The return signal — Dreams Become Real
+- Two shadows — Floating Cities
+- The first crossing — Teller of the Tales
+- A mouthful of light — Water Prelude
+- A sunless garden — Lightless Dawn
+- Through the ice — Ether Vox
+- The long sunset — Achaidh Cheide
+- Keeping a flame — Comfortable Mystery 4
+- Reading starlight — Dreamer
 
 Freesound CC0 library, artist and sound IDs from channel records:
 - yzeng 324211, heartbeat
@@ -18,3 +28,7 @@ Freesound CC0 library, artist and sound IDs from channel records:
 - sgossner 375599, shimmer
 - velcronator 733891, soft whoosh
 - alegemaate 667284, stone scrape
+- chuckeazay22 653091, hooves
+- TheKingOfGeeks360 867549, bovine huffs
+- trullilulli 422645, electrical hum
+- Additional CC0 effects from the channel archive for episodes 007 and 008 include wind, thunder, city and industrial ambience, large fire, cracks, click, steam hiss and rising whoosh.

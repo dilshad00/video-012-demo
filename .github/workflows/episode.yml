@@ -1,0 +1,78 @@
+name: First Light full episode
+on:
+  workflow_dispatch:
+    inputs:
+      reels:
+        description: Picture workflow run numbers, separated by spaces, newest revisions last
+        type: string
+        required: true
+      check:
+        type: boolean
+        default: false
+permissions:
+  contents: read
+  actions: read
+jobs:
+  master:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Load approved pixel engine and audio
+        env:
+          KEY: ${{ secrets.FILM_ASSETS }}
+        run: openssl enc -d -aes-256-cbc -pbkdf2 -iter 150000 -pass env:KEY -in studio.enc | tar xz
+      - name: Load episode score
+        env:
+          KEY: ${{ secrets.EPISODE_SOUND }}
+        run: openssl enc -d -aes-256-cbc -pbkdf2 -iter 150000 -pass env:KEY -in score.enc | tar xf - --strip-components=1
+      - name: Set up the mix
+        run: |
+          pip install -q numpy soundfile Pillow
+          sudo apt-get -o Acquire::Retries=2 update -qq
+          sudo apt-get install -y --no-install-recommends ffmpeg
+      - name: Check the input recordings
+        if: inputs.check
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh run download 50496153678 -p 'picture-*' -D files
+          find files -name edit.json
+          for f in *.mp3; do echo "$f $(ffprobe -v error -show_entries format=duration -of csv=p=0 "$f")"; done
+          python -m py_compile master.py
+          python - <<'PY'
+          import numpy as np,subprocess as sp
+          from pathlib import Path
+          src=Path('master.py').read_text()
+          R=48000
+          exec(src[src.index('def sound'):src.index('def put')])
+          for f in sorted(Path('.').glob('*.mp3')):
+              a=sound(f,1,-31)
+              print('LEVEL',str(f),float(np.max(abs(a))))
+          PY
+      - name: Assemble and master
+        if: ${{ !inputs.check }}
+        env:
+          GH_TOKEN: ${{ github.token }}
+          SOURCES: ${{ inputs.reels }}
+        run: |
+          python -u master.py 50496153678 $SOURCES
+          ffmpeg -nostdin -hide_banner -i release/First-Light-Full.mp4 -map 0:a:0 -af ebur128=peak=true -f null - 2>&1 | tail -14 | tee qc/levels.txt
+          ffmpeg -nostdin -v error -i release/First-Light-Full.mp4 -vf 'fps=1/12,scale=320:180,tile=4x4' -fps_mode passthrough -q:v 2 qc/montage%02d.jpg
+          sha256sum release/*.mp4 | tee qc/hash.txt
+      - uses: actions/upload-artifact@v4
+        if: always() && !inputs.check
+        with:
+          name: master-check
+          path: qc/
+      - uses: actions/upload-artifact@v4
+        if: ${{ !inputs.check }}
+        with:
+          name: First-Light-Full
+          path: release/
+          if-no-files-found: error
+          compression-level: 0
